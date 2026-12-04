@@ -28,6 +28,7 @@ import java.time.{Clock, ZoneOffset}
 class Module(environment: Environment, configuration: Configuration) extends AbstractModule {
 
   override def configure(): Unit = {
+    bind(classOf[Initialise]).asEagerSingleton()
     bind(classOf[AuthorisedAction]).to(classOf[BaseAuthorisedAction]).asEagerSingleton()
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone.withZone(ZoneOffset.UTC))
     bind(classOf[KnownFactsQueuePullScheduler]).asEagerSingleton()
