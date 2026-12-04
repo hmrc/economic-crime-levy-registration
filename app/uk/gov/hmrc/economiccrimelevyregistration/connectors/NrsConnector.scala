@@ -63,7 +63,6 @@ class NrsConnector @Inject() (
 
   def invalidSubmit: Future[Result] =
     given HeaderCarrier = HeaderCarrier()
-
        httpClient
        .post(url"$nrsSubmissionUrl")
       .withBody(Json.obj())
