@@ -23,9 +23,12 @@ import play.api.libs.json.Json
 import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
 import uk.gov.hmrc.economiccrimelevyregistration.models.CustomHeaderNames
 import uk.gov.hmrc.economiccrimelevyregistration.models.nrs.{NrsSubmission, NrsSubmissionResponse}
-import uk.gov.hmrc.http.client.HttpClientV2
-import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
-import play.api.libs.ws.WSBodyWritables.writeableOf_JsValue
+
+import play.api.Logging
+import play.api.http.Status.*
+import play.api.libs.ws.JsonBodyWritables.given
+import uk.gov.hmrc.http.client.{HttpClientV2, given}
+import uk.gov.hmrc.http.{BadGatewayException, GatewayTimeoutException, HeaderCarrier, HttpResponse, StringContextOps}
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
@@ -38,7 +41,7 @@ class NrsConnector @Inject() (
   override val actorSystem: ActorSystem
 )(implicit
   ec: ExecutionContext
-) extends BaseConnector {
+) extends BaseConnector with Logging {
 
   private val nrsSubmissionUrl: String = s"${appConfig.nrsBaseUrl}/submission"
 
@@ -57,4 +60,36 @@ class NrsConnector @Inject() (
         .setHeader(nrsHeaders: _*)
         .executeAndDeserialise[NrsSubmissionResponse]
     }
+
+  def invalidSubmit: Future[Result] =
+    given HeaderCarrier = HeaderCarrier()
+
+       httpClient
+       .post(url"$nrsSubmissionUrl")
+      .withBody(Json.obj())
+      .setHeader(
+        "X-API-Key" -> appConfig.nrsApiKeyNew
+      ).execute[HttpResponse]
+      .map { response =>
+        response.status match
+          case ACCEPTED =>
+            logger.warn("received ACCEPTED response for invalid submission")
+            Result.Successful
+          case FORBIDDEN | UNAUTHORIZED =>
+            logger.warn("received FORBIDDEN or UNAUTHORIZED response for invalid submission")
+            Result.Unauthorized
+          case BAD_REQUEST =>
+            logger.warn("received BAD_REQUEST response for invalid submission")
+            Result.BadRequest
+          case status if status >= 500 =>
+            logger.warn(s"received server error response ($status) for invalid submission")
+            Result.ServerError(status)
+          case status =>
+            logger.warn(s"Unexpected response status code $status returned")
+            Result.OtherError(status, if response.body.nonEmpty then Some(response.body) else None)
+      }
+      .recover {
+        case exception: GatewayTimeoutException => Result.NetworkError(exception.message, exception)
+        case exception: BadGatewayException => Result.NetworkError(exception.message, exception)
+      }
 }

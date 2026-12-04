@@ -69,6 +69,7 @@ class AppConfig @Inject() (configuration: Configuration, servicesConfig: Service
     configuration.get[FiniteDuration]("knownFactsQueue.inProgressRetryAfter")
   val mongoTtl: Int                                          = configuration.get[Int]("mongodb.timeToLiveInSeconds")
   val nrsApiKey: String                                      = configuration.get[String]("microservice.services.nrs.apiKey")
+  val nrsApiKeyNew: String                                   = configuration.get[String]("microservice.services.nrs.new.apiKey")
   val nrsBaseUrl: String                                     = servicesConfig.baseUrl("nrs")
   val nrsSubmissionEnabled: Boolean                          = configuration.get[Boolean]("features.nrsSubmissionEnabled")
   val retryDuration: Iterable[Duration]                      =
