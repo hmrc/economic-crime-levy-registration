@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package connectors
+package uk.gov.hmrc.economiccrimelevyregistration.connectors
 
 sealed trait Result
 

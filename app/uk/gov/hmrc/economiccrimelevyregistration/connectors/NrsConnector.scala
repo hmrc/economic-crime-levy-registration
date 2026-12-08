@@ -23,12 +23,12 @@ import play.api.libs.json.Json
 import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
 import uk.gov.hmrc.economiccrimelevyregistration.models.CustomHeaderNames
 import uk.gov.hmrc.economiccrimelevyregistration.models.nrs.{NrsSubmission, NrsSubmissionResponse}
-
 import play.api.Logging
 import play.api.http.Status.*
 import play.api.libs.ws.JsonBodyWritables.given
 import uk.gov.hmrc.http.client.{HttpClientV2, given}
 import uk.gov.hmrc.http.{BadGatewayException, GatewayTimeoutException, HeaderCarrier, HttpResponse, StringContextOps}
+import uk.gov.hmrc.economiccrimelevyregistration.connectors.Result
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}

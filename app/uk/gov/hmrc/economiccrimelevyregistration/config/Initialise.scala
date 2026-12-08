@@ -17,7 +17,6 @@
 package uk.gov.hmrc.economiccrimelevyregistration.config
 
 import uk.gov.hmrc.economiccrimelevyregistration.connectors.NrsConnector
-
 import javax.inject.*
 import scala.concurrent.Await
 import scala.concurrent.duration.DurationInt
