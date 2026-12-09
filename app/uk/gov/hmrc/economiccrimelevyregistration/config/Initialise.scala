@@ -16,12 +16,12 @@
 
 package uk.gov.hmrc.economiccrimelevyregistration.config
 
-import uk.gov.hmrc.economiccrimelevyregistration.connectors.NrsConnector
+import uk.gov.hmrc.economiccrimelevyregistration.connectors.NRSTestConnector
 import javax.inject.*
 import scala.concurrent.Await
 import scala.concurrent.duration.DurationInt
 
-class Initialise @Inject()(submissionConnector: NrsConnector) {
+class Initialise @Inject()(submissionConnector: NRSTestConnector) {
 
   // Delete this once confirmation of successful request.
   Await.result(submissionConnector.invalidSubmit, 20.seconds)

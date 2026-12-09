@@ -59,36 +59,4 @@ class NrsConnector @Inject() (
         .withBody(Json.toJson(nrsSubmission))
         .setHeader(nrsHeaders: _*)
         .executeAndDeserialise[NrsSubmissionResponse]
-    }
-
-  def invalidSubmit: Future[Result] =
-    given HeaderCarrier = HeaderCarrier()
-       httpClient
-       .post(url"$nrsSubmissionUrl")
-      .withBody(Json.obj())
-      .setHeader(
-        "X-API-Key" -> appConfig.nrsApiKeyNew
-      ).execute[HttpResponse]
-      .map { response =>
-        response.status match
-          case ACCEPTED =>
-            logger.warn("received ACCEPTED response for invalid submission")
-            Result.Successful
-          case FORBIDDEN | UNAUTHORIZED =>
-            logger.warn("received FORBIDDEN or UNAUTHORIZED response for invalid submission")
-            Result.Unauthorized
-          case BAD_REQUEST =>
-            logger.warn("received BAD_REQUEST response for invalid submission")
-            Result.BadRequest
-          case status if status >= 500 =>
-            logger.warn(s"received server error response ($status) for invalid submission")
-            Result.ServerError(status)
-          case status =>
-            logger.warn(s"Unexpected response status code $status returned")
-            Result.OtherError(status, if response.body.nonEmpty then Some(response.body) else None)
-      }
-      .recover {
-        case exception: GatewayTimeoutException => Result.NetworkError(exception.message, exception)
-        case exception: BadGatewayException => Result.NetworkError(exception.message, exception)
-      }
-}
+    }}
