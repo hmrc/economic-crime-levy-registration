@@ -32,27 +32,29 @@ class SessionController @Inject() (
   sessionService: SessionService,
   authorise: AuthorisedAction
 )(implicit ec: ExecutionContext)
-    extends BackendController(cc)
-    with BaseController
-    with ErrorHandler {
+    extends BackendController(cc) with BaseController with ErrorHandler {
 
-  def upsert: Action[JsValue] = authorise(parse.json).async { implicit request =>
-    withJsonBody[SessionData] { sessionData =>
-      (for {
-        unit <- sessionService.upsert(sessionData).asResponseError
-      } yield unit).convertToResult(OK)
+  def upsert: Action[JsValue] =
+    authorise(parse.json).async { implicit request =>
+      withJsonBody[SessionData] { sessionData =>
+        (for {
+          unit <- sessionService.upsert(sessionData).asResponseError
+        } yield unit).convertToResult(OK)
+      }
     }
-  }
 
-  def get(id: String): Action[AnyContent] = authorise.async { _ =>
-    (for {
-      sessionData <- sessionService.get(id).asResponseError
-    } yield sessionData).convertToResult(OK)
-  }
+  def get(id: String): Action[AnyContent] =
+    authorise.async { _ =>
+      (for {
+        sessionData <- sessionService.get(id).asResponseError
+      } yield sessionData).convertToResult(OK)
+    }
 
-  def delete(id: String): Action[AnyContent] = authorise.async { _ =>
-    (for {
-      unit <- sessionService.delete(id).asResponseError
-    } yield unit).convertToResult(NO_CONTENT)
-  }
+  def delete(id: String): Action[AnyContent] =
+    authorise.async { _ =>
+      (for {
+        unit <- sessionService.delete(id).asResponseError
+      } yield unit).convertToResult(NO_CONTENT)
+    }
+
 }

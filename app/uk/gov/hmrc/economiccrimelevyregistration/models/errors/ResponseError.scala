@@ -33,14 +33,11 @@ object ResponseError {
   private val codeFieldName    = "code"
   private val messageFieldName = "message"
 
-  def badRequestError(message: String): ResponseError =
-    StandardError(message, ErrorCode.BadRequest)
+  def badRequestError(message: String): ResponseError = StandardError(message, ErrorCode.BadRequest)
 
-  def notFoundError(message: String): ResponseError =
-    StandardError(message, ErrorCode.NotFound)
+  def notFoundError(message: String): ResponseError = StandardError(message, ErrorCode.NotFound)
 
-  def badGateway(message: String, code: Int): ResponseError =
-    BadGateway(message, ErrorCode.BadGateway, code)
+  def badGateway(message: String, code: Int): ResponseError = BadGateway(message, ErrorCode.BadGateway, code)
 
   def internalServiceError(
     message: String = "Internal server error",
@@ -85,6 +82,7 @@ case class BadGateway(
 ) extends ResponseError
 
 object BadGateway {}
+
 case class InternalServiceError(
   message: String = "Internal server error",
   code: ErrorCode = ErrorCode.InternalServerError,

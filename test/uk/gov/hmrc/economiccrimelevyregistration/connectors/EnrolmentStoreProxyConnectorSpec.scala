@@ -33,8 +33,8 @@ class EnrolmentStoreProxyConnectorSpec extends SpecBase {
   val actorSystem: ActorSystem = ActorSystem("test")
   val config: Config           = app.injector.instanceOf[Config]
 
-  val mockHttpClient: HttpClientV2       = mock[HttpClientV2]
-  val connector                          = new EnrolmentStoreProxyConnectorImpl(appConfig, mockHttpClient, config, actorSystem)
+  val mockHttpClient: HttpClientV2 = mock[HttpClientV2]
+  val connector = new EnrolmentStoreProxyConnectorImpl(appConfig, mockHttpClient, config, actorSystem)
   val mockRequestBuilder: RequestBuilder = mock[RequestBuilder]
 
   val enrolmentStoreUrl: String = s"${appConfig.enrolmentStoreProxyBaseUrl}/enrolment-store-proxy/enrolment-store"

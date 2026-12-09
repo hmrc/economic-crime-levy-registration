@@ -15,4 +15,5 @@ trait TaxEnrolmentsStubs { self: WireMockStubs =>
       aResponse()
         .withStatus(204)
     )
+
 }

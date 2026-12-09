@@ -21,7 +21,10 @@ import play.api.{Configuration, Environment}
 import uk.gov.hmrc.economiccrimelevyregistration.connectors.*
 import uk.gov.hmrc.economiccrimelevyregistration.controllers.actions.{AuthorisedAction, BaseAuthorisedAction}
 import uk.gov.hmrc.economiccrimelevyregistration.services.KnownFactsQueuePullScheduler
-import uk.gov.hmrc.economiccrimelevyregistration.testonly.connectors.{StubEnrolmentStoreProxyConnector, StubTaxEnrolmentsConnector}
+import uk.gov.hmrc.economiccrimelevyregistration.testonly.connectors.{
+  StubEnrolmentStoreProxyConnector,
+  StubTaxEnrolmentsConnector
+}
 
 import java.time.{Clock, ZoneOffset}
 
@@ -68,4 +71,5 @@ class Module(environment: Environment, configuration: Configuration) extends Abs
         .asEagerSingleton()
     }
   }
+
 }

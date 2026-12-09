@@ -26,16 +26,19 @@ object UtrType {
   case object SaUtr extends UtrType
 
   implicit val format: Format[UtrType] = new Format[UtrType] {
-    override def reads(json: JsValue): JsResult[UtrType] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "CtUtr" => JsSuccess(CtUtr)
-          case "SaUtr" => JsSuccess(SaUtr)
-          case s       => JsError(s"$s is not a valid UtrType")
-        }
-      case e: JsError          => e
-    }
+
+    override def reads(json: JsValue): JsResult[UtrType] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "CtUtr" => JsSuccess(CtUtr)
+            case "SaUtr" => JsSuccess(SaUtr)
+            case s       => JsError(s"$s is not a valid UtrType")
+          }
+        case e: JsError => e
+      }
 
     override def writes(o: UtrType): JsValue = JsString(o.toString)
   }
+
 }

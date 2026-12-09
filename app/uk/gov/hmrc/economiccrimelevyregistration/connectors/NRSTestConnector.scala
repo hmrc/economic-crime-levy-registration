@@ -17,7 +17,7 @@
 package uk.gov.hmrc.economiccrimelevyregistration.connectors
 
 import play.api.Logging
-import play.api.http.Status.*
+import play.api.http.Status._
 import play.api.libs.json.Json
 import play.api.libs.ws.JsonBodyWritables.given
 import uk.gov.hmrc.http.client.{HttpClientV2, given}
@@ -27,25 +27,27 @@ import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
-@Singleton
 
+@Singleton
 class NRSTestConnector @Inject() (
-                               httpClient: HttpClientV2,
-                               appConfig: AppConfig
-                             )(using ExecutionContext)
-  extends Logging:
+  httpClient: HttpClientV2,
+  appConfig: AppConfig
+)(using ExecutionContext)
+    extends Logging:
 
   def invalidSubmit: Future[Result] =
     given HeaderCarrier = HeaderCarrier()
 
     val nrsSubmissionUrl: String = s"${appConfig.nrsBaseUrl}/submission"
 
+    val headers: Seq[(String, String)] =
+      Seq("X-API-Key" -> appConfig.nrsApiKeyNew)
+
     httpClient
       .post(url"$nrsSubmissionUrl")
       .withBody(Json.obj())
-      .setHeader(
-        "X-API-Key" -> appConfig.nrsApiKeyNew
-      ).execute[HttpResponse]
+      .setHeader(headers: _*)
+      .execute[HttpResponse]
       .map { response =>
         response.status match
           case ACCEPTED =>
@@ -66,5 +68,5 @@ class NRSTestConnector @Inject() (
       }
       .recover {
         case exception: GatewayTimeoutException => Result.NetworkError(exception.message, exception)
-        case exception: BadGatewayException => Result.NetworkError(exception.message, exception)
+        case exception: BadGatewayException     => Result.NetworkError(exception.message, exception)
       }

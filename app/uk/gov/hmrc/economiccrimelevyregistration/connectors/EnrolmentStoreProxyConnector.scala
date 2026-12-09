@@ -29,9 +29,11 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 trait EnrolmentStoreProxyConnector {
+
   def upsertKnownFacts(upsertKnownFactsRequest: UpsertKnownFactsRequest, eclReference: String)(implicit
     hc: HeaderCarrier
   ): Future[Unit]
+
 }
 
 @Singleton
@@ -40,10 +42,8 @@ class EnrolmentStoreProxyConnectorImpl @Inject() (
   httpClient: HttpClientV2,
   override val configuration: Config,
   override val actorSystem: ActorSystem
-)(implicit
-  ec: ExecutionContext
-) extends BaseConnector
-    with EnrolmentStoreProxyConnector {
+)(implicit ec: ExecutionContext)
+    extends BaseConnector with EnrolmentStoreProxyConnector {
 
   private val enrolmentStoreUrl: String =
     s"${appConfig.enrolmentStoreProxyBaseUrl}/enrolment-store-proxy/enrolment-store"
@@ -57,4 +57,5 @@ class EnrolmentStoreProxyConnectorImpl @Inject() (
         .withBody(Json.toJson(upsertKnownFactsRequest))
         .executeAndContinue
     }
+
 }

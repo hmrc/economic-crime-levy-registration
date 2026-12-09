@@ -40,21 +40,9 @@ import uk.gov.hmrc.http.HeaderCarrier
 import scala.concurrent.ExecutionContext
 
 trait SpecBase
-    extends AnyWordSpec
-    with Matchers
-    with TryValues
-    with OptionValues
-    with ScalaFutures
-    with Results
-    with DefaultAwaitTimeout
-    with FutureAwaits
-    with ResultExtractors
-    with Status
-    with HeaderNames
-    with GuiceOneAppPerSuite
-    with MockitoSugar
-    with ScalaCheckPropertyChecks
-    with EclTestData {
+    extends AnyWordSpec with Matchers with TryValues with OptionValues with ScalaFutures with Results
+    with DefaultAwaitTimeout with FutureAwaits with ResultExtractors with Status with HeaderNames
+    with GuiceOneAppPerSuite with MockitoSugar with ScalaCheckPropertyChecks with EclTestData {
 
   def configOverrides: Map[String, Any] = Map()
 

@@ -33,29 +33,34 @@ object AmlSupervisorType {
   case object Unknown extends AmlSupervisorType
 
   implicit val format: Format[AmlSupervisorType] = new Format[AmlSupervisorType] {
-    override def reads(json: JsValue): JsResult[AmlSupervisorType] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "Hmrc"                      => JsSuccess(Hmrc)
-          case "GamblingCommission"        => JsSuccess(GamblingCommission)
-          case "FinancialConductAuthority" => JsSuccess(FinancialConductAuthority)
-          case "Other"                     => JsSuccess(Other)
-          case "Unknown"                   => JsSuccess(Unknown)
-          case s                           => JsError(s"$s is not a valid AmlSupervisor")
-        }
-      case e: JsError          => e
-    }
+
+    override def reads(json: JsValue): JsResult[AmlSupervisorType] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "Hmrc"                      => JsSuccess(Hmrc)
+            case "GamblingCommission"        => JsSuccess(GamblingCommission)
+            case "FinancialConductAuthority" => JsSuccess(FinancialConductAuthority)
+            case "Other"                     => JsSuccess(Other)
+            case "Unknown"                   => JsSuccess(Unknown)
+            case s                           => JsError(s"$s is not a valid AmlSupervisor")
+          }
+        case e: JsError => e
+      }
 
     override def writes(o: AmlSupervisorType): JsValue = JsString(o.toString)
   }
+
 }
 
 final case class AmlSupervisor(supervisorType: AmlSupervisorType, otherProfessionalBody: Option[String]) {
+
   val professionalBody: String =
     supervisorType match {
       case Other => otherProfessionalBody.map(_.toString).getOrElse("Unknown")
       case value => value.toString
     }
+
 }
 
 object AmlSupervisor {

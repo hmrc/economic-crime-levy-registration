@@ -32,27 +32,32 @@ object VerificationStatus {
   case object Unchallenged extends VerificationStatus
 
   implicit val format: Format[VerificationStatus] = new Format[VerificationStatus] {
-    override def reads(json: JsValue): JsResult[VerificationStatus] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "CT_ENROLLED"  => JsSuccess(CtEnrolled)
-          case "FAIL"         => JsSuccess(Fail)
-          case "PASS"         => JsSuccess(Pass)
-          case "SA_ENROLLED"  => JsSuccess(SaEnrolled)
-          case "UNCHALLENGED" => JsSuccess(Unchallenged)
-          case s              => JsError(s"$s is not a valid VerificationStatus")
-        }
-      case e: JsError          => e
-    }
 
-    override def writes(o: VerificationStatus): JsValue = o match {
-      case CtEnrolled   => JsString("CT_ENROLLED")
-      case Fail         => JsString("FAIL")
-      case Pass         => JsString("PASS")
-      case SaEnrolled   => JsString("SA_ENROLLED")
-      case Unchallenged => JsString("UNCHALLENGED")
-    }
+    override def reads(json: JsValue): JsResult[VerificationStatus] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "CT_ENROLLED"  => JsSuccess(CtEnrolled)
+            case "FAIL"         => JsSuccess(Fail)
+            case "PASS"         => JsSuccess(Pass)
+            case "SA_ENROLLED"  => JsSuccess(SaEnrolled)
+            case "UNCHALLENGED" => JsSuccess(Unchallenged)
+            case s              => JsError(s"$s is not a valid VerificationStatus")
+          }
+        case e: JsError => e
+      }
+
+    override def writes(o: VerificationStatus): JsValue =
+      o match {
+        case CtEnrolled   => JsString("CT_ENROLLED")
+        case Fail         => JsString("FAIL")
+        case Pass         => JsString("PASS")
+        case SaEnrolled   => JsString("SA_ENROLLED")
+        case Unchallenged => JsString("UNCHALLENGED")
+      }
+
   }
+
 }
 
 final case class BusinessVerificationResult(
@@ -60,6 +65,8 @@ final case class BusinessVerificationResult(
 )
 
 object BusinessVerificationResult {
+
   implicit val format: OFormat[BusinessVerificationResult] =
     Json.format[BusinessVerificationResult]
+
 }

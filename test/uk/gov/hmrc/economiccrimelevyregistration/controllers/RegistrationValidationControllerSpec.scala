@@ -30,7 +30,11 @@ import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.RegistrationAdditionalInfo
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.{DataRetrievalError, DataValidationError}
 import uk.gov.hmrc.economiccrimelevyregistration.models.Registration
-import uk.gov.hmrc.economiccrimelevyregistration.services.{RegistrationAdditionalInfoService, RegistrationService, RegistrationValidationService}
+import uk.gov.hmrc.economiccrimelevyregistration.services.{
+  RegistrationAdditionalInfoService,
+  RegistrationService,
+  RegistrationValidationService
+}
 
 import scala.concurrent.Future
 
@@ -90,7 +94,7 @@ class RegistrationValidationControllerSpec extends SpecBase {
         val result: Future[Result] =
           controller.checkForValidationErrors(registration.registration.internalId)(fakeRequest)
 
-        status(result)        shouldBe OK
+        status(result) shouldBe OK
         contentAsJson(result) shouldBe Json.toJson("Invalid data")
     }
   }

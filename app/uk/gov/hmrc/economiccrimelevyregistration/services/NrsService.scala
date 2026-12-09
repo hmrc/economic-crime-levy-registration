@@ -38,10 +38,8 @@ import scala.util.control.NonFatal
 import scala.util.{Failure, Success, Try}
 
 @Singleton
-class NrsService @Inject() (nrsConnector: NrsConnector, clock: Clock)(implicit
-  ec: ExecutionContext
-) extends Logging
-    with ErrorHandler {
+class NrsService @Inject() (nrsConnector: NrsConnector, clock: Clock)(implicit ec: ExecutionContext)
+    extends Logging with ErrorHandler {
 
   def submitToNrs(
     optBase64EncodedNrsSubmissionHtml: Option[String],
@@ -52,21 +50,21 @@ class NrsService @Inject() (nrsConnector: NrsConnector, clock: Clock)(implicit
     request: AuthorisedRequest[_]
   ): EitherT[Future, NrsSubmissionError, NrsSubmissionResponse] =
     for {
-      authToken                      <- getUserAuthToken(request.headers, HeaderNames.authorisation)
-      headerData                      = new JsObject(request.headers.toMap.map(x => x._1 -> JsString(x._2 mkString ",")))
+      authToken <- getUserAuthToken(request.headers, HeaderNames.authorisation)
+      headerData = new JsObject(request.headers.toMap.map(x => x._1 -> JsString(x._2 mkString ",")))
       base64EncodedNrsSubmissionHtml <- getBase64EncodedNrsSubmissionHtml(optBase64EncodedNrsSubmissionHtml)
-      nrsSearchKeys                   = NrsSearchKeys(eclRegistrationReference = eclRegistrationReference)
-      payloadChecksum                <- payloadSha256Checksum(base64EncodedNrsSubmissionHtml)
-      nrsMetadata                     = assembleNrsMetadata(
-                                          request.nrsIdentityData,
-                                          authToken,
-                                          headerData,
-                                          nrsSearchKeys,
-                                          eventName,
-                                          payloadChecksum
-                                        )
-      nrsSubmission                   = NrsSubmission(base64EncodedNrsSubmissionHtml, nrsMetadata)
-      nrsSubmissionResponse          <- submit(nrsSubmission)
+      nrsSearchKeys = NrsSearchKeys(eclRegistrationReference = eclRegistrationReference)
+      payloadChecksum <- payloadSha256Checksum(base64EncodedNrsSubmissionHtml)
+      nrsMetadata = assembleNrsMetadata(
+        request.nrsIdentityData,
+        authToken,
+        headerData,
+        nrsSearchKeys,
+        eventName,
+        payloadChecksum
+      )
+      nrsSubmission = NrsSubmission(base64EncodedNrsSubmissionHtml, nrsMetadata)
+      nrsSubmissionResponse <- submit(nrsSubmission)
     } yield nrsSubmissionResponse
 
   def submit(
@@ -99,9 +97,9 @@ class NrsService @Inject() (nrsConnector: NrsConnector, clock: Clock)(implicit
                     .map("%02x".format(_))
                     .mkString
                 )
-              case Failure(e)     => Left(NrsSubmissionError.InternalUnexpectedError(Some(e)))
+              case Failure(e) => Left(NrsSubmissionError.InternalUnexpectedError(Some(e)))
             }
-          case Failure(e)      => Left(NrsSubmissionError.InternalUnexpectedError(Some(e)))
+          case Failure(e) => Left(NrsSubmissionError.InternalUnexpectedError(Some(e)))
         }
       )
     }
@@ -121,7 +119,7 @@ class NrsService @Inject() (nrsConnector: NrsConnector, clock: Clock)(implicit
       Future.successful(
         html match {
           case Some(value) => Right(value)
-          case None        =>
+          case None =>
             Left(
               NrsSubmissionError
                 .InternalUnexpectedError(None)

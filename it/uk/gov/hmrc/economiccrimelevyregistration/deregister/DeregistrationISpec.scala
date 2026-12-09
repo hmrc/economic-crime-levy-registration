@@ -30,7 +30,7 @@ class DeregistrationISpec extends ISpecBase {
 
   private val testInternalId: String = alphaNumericString
 
-  s"PUT ${DeregistrationController.upsertDeregistration.url}"           should {
+  s"PUT ${DeregistrationController.upsertDeregistration.url}" should {
     "create or update a deregistration and return 200 OK with the deregistration" in {
       stubAuthorised()
 
@@ -54,13 +54,13 @@ class DeregistrationISpec extends ISpecBase {
           )
         )
 
-      status(putResult)        shouldBe NO_CONTENT
-      status(getResult)        shouldBe OK
+      status(putResult) shouldBe NO_CONTENT
+      status(getResult) shouldBe OK
       contentAsJson(getResult) shouldBe Json.toJson(deregistration.copy(lastUpdated = Some(now)))
     }
   }
 
-  s"GET ${DeregistrationController.getDeregistration(":id").url}"       should {
+  s"GET ${DeregistrationController.getDeregistration(":id").url}" should {
     "return 200 OK with a deregistration that is already in the database" in {
       stubAuthorised()
 
@@ -84,7 +84,7 @@ class DeregistrationISpec extends ISpecBase {
           )
         )
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(deregistration.copy(lastUpdated = Some(now)))
     }
 
@@ -104,7 +104,7 @@ class DeregistrationISpec extends ISpecBase {
         )
       )
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError(s"Unable to find record with id: ${deregistration.internalId}")
       )
@@ -152,8 +152,8 @@ class DeregistrationISpec extends ISpecBase {
         )
 
       status(getResultBeforeDelete) shouldBe OK
-      status(deleteResult)          shouldBe NO_CONTENT
-      status(getResultAfterDelete)  shouldBe NOT_FOUND
+      status(deleteResult) shouldBe NO_CONTENT
+      status(getResultAfterDelete) shouldBe NOT_FOUND
     }
   }
 

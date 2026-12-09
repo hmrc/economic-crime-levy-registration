@@ -56,27 +56,30 @@ object EntityType {
     ).contains(entityType)
 
   implicit val format: Format[EntityType] = new Format[EntityType] {
-    override def reads(json: JsValue): JsResult[EntityType] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "Charity"                     => JsSuccess(Charity)
-          case "GeneralPartnership"          => JsSuccess(GeneralPartnership)
-          case "LimitedLiabilityPartnership" => JsSuccess(LimitedLiabilityPartnership)
-          case "LimitedPartnership"          => JsSuccess(LimitedPartnership)
-          case "NonUKEstablishment"          => JsSuccess(NonUKEstablishment)
-          case "RegisteredSociety"           => JsSuccess(RegisteredSociety)
-          case "ScottishLimitedPartnership"  => JsSuccess(ScottishLimitedPartnership)
-          case "ScottishPartnership"         => JsSuccess(ScottishPartnership)
-          case "SoleTrader"                  => JsSuccess(SoleTrader)
-          case "Trust"                       => JsSuccess(Trust)
-          case "UkLimitedCompany"            => JsSuccess(UkLimitedCompany)
-          case "UnincorporatedAssociation"   => JsSuccess(UnincorporatedAssociation)
-          case "UnlimitedCompany"            => JsSuccess(UnlimitedCompany)
-          case s                             => JsError(s"$s is not a valid EntityType")
-        }
-      case e: JsError          => e
-    }
+
+    override def reads(json: JsValue): JsResult[EntityType] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "Charity"                     => JsSuccess(Charity)
+            case "GeneralPartnership"          => JsSuccess(GeneralPartnership)
+            case "LimitedLiabilityPartnership" => JsSuccess(LimitedLiabilityPartnership)
+            case "LimitedPartnership"          => JsSuccess(LimitedPartnership)
+            case "NonUKEstablishment"          => JsSuccess(NonUKEstablishment)
+            case "RegisteredSociety"           => JsSuccess(RegisteredSociety)
+            case "ScottishLimitedPartnership"  => JsSuccess(ScottishLimitedPartnership)
+            case "ScottishPartnership"         => JsSuccess(ScottishPartnership)
+            case "SoleTrader"                  => JsSuccess(SoleTrader)
+            case "Trust"                       => JsSuccess(Trust)
+            case "UkLimitedCompany"            => JsSuccess(UkLimitedCompany)
+            case "UnincorporatedAssociation"   => JsSuccess(UnincorporatedAssociation)
+            case "UnlimitedCompany"            => JsSuccess(UnlimitedCompany)
+            case s                             => JsError(s"$s is not a valid EntityType")
+          }
+        case e: JsError => e
+      }
 
     override def writes(o: EntityType): JsValue = JsString(o.toString)
   }
+
 }

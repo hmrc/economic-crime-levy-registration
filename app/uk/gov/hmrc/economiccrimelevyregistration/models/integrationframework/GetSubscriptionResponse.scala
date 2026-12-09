@@ -26,11 +26,13 @@ case class GetSubscriptionResponse(
   secondaryContactDetails: Option[GetSecondaryContactDetails],
   additionalDetails: GetAdditionalDetails
 )
+
 object GetSubscriptionResponse {
   implicit val format: OFormat[GetSubscriptionResponse] = Json.format[GetSubscriptionResponse]
 }
 
 case class HipGetSubscriptionResponse(success: GetSubscriptionResponse)
+
 case object HipGetSubscriptionResponse {
   implicit val format: OFormat[HipGetSubscriptionResponse] = Json.format[HipGetSubscriptionResponse]
 }
@@ -43,6 +45,7 @@ case class GetLegalEntityDetails(
   firstName: Option[String] = None,
   lastName: Option[String] = None
 )
+
 object GetLegalEntityDetails {
   implicit val format: OFormat[GetLegalEntityDetails] = Json.format[GetLegalEntityDetails]
 }
@@ -55,6 +58,7 @@ case class GetCorrespondenceAddressDetails(
   postCode: Option[String],
   countryCode: Option[String]
 )
+
 object GetCorrespondenceAddressDetails {
   implicit val format: OFormat[GetCorrespondenceAddressDetails] = Json.format[GetCorrespondenceAddressDetails]
 }
@@ -78,6 +82,7 @@ case class GetAdditionalDetails(
   amlSupervisor: String,
   businessSector: String
 )
+
 object GetAdditionalDetails {
   implicit val format: OFormat[GetAdditionalDetails] = Json.format[GetAdditionalDetails]
 

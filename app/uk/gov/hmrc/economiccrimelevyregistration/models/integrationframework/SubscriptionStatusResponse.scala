@@ -26,18 +26,18 @@ sealed trait EtmpSubscriptionStatus
 object EtmpSubscriptionStatus {
   case object ApprovedWithConditions extends EtmpSubscriptionStatus
   case object ContractObjectInactive extends EtmpSubscriptionStatus
-  case object CreateFailed extends EtmpSubscriptionStatus
-  case object DeRegistered extends EtmpSubscriptionStatus
-  case object DsOutcomeInProgress extends EtmpSubscriptionStatus
-  case object InProcessing extends EtmpSubscriptionStatus
-  case object NoFormBundleFound extends EtmpSubscriptionStatus
-  case object RegFormReceived extends EtmpSubscriptionStatus
-  case object Rejected extends EtmpSubscriptionStatus
-  case object Revoked extends EtmpSubscriptionStatus
-  case object SentToDs extends EtmpSubscriptionStatus
-  case object SentToRcm extends EtmpSubscriptionStatus
-  case object Successful extends EtmpSubscriptionStatus
-  case object Withdrawal extends EtmpSubscriptionStatus
+  case object CreateFailed           extends EtmpSubscriptionStatus
+  case object DeRegistered           extends EtmpSubscriptionStatus
+  case object DsOutcomeInProgress    extends EtmpSubscriptionStatus
+  case object InProcessing           extends EtmpSubscriptionStatus
+  case object NoFormBundleFound      extends EtmpSubscriptionStatus
+  case object RegFormReceived        extends EtmpSubscriptionStatus
+  case object Rejected               extends EtmpSubscriptionStatus
+  case object Revoked                extends EtmpSubscriptionStatus
+  case object SentToDs               extends EtmpSubscriptionStatus
+  case object SentToRcm              extends EtmpSubscriptionStatus
+  case object Successful             extends EtmpSubscriptionStatus
+  case object Withdrawal             extends EtmpSubscriptionStatus
 
   implicit val reads: Reads[EtmpSubscriptionStatus] = (json: JsValue) =>
     json.validate[String] match {
@@ -59,7 +59,7 @@ object EtmpSubscriptionStatus {
           case "WITHDRAWAL"               => JsSuccess(Withdrawal)
           case s                          => JsError(s"$s is not a valid SubscriptionStatus")
         }
-      case e: JsError          => e
+      case e: JsError => e
     }
 
   implicit val writes: Writes[EtmpSubscriptionStatus] = (o: EtmpSubscriptionStatus) => JsString(o.toString)
@@ -68,7 +68,7 @@ object EtmpSubscriptionStatus {
 sealed trait Channel
 
 object Channel {
-  case object Online extends Channel
+  case object Online  extends Channel
   case object Offline extends Channel
 
   implicit val reads: Reads[Channel] = (json: JsValue) =>
@@ -79,7 +79,7 @@ object Channel {
           case "Offline" => JsSuccess(Offline)
           case s         => JsError(s"$s is not a valid Channel")
         }
-      case e: JsError          => e
+      case e: JsError => e
     }
 
   implicit val writes: Writes[Channel] = (o: Channel) => JsString(o.toString)
@@ -91,6 +91,7 @@ final case class SubscriptionStatusResponse(
   idValue: Option[String],
   channel: Option[Channel]
 ) {
+
   def toEclSubscriptionStatus: EclSubscriptionStatus =
     (
       subscriptionStatus,
@@ -99,10 +100,11 @@ final case class SubscriptionStatusResponse(
     ) match {
       case (ContractObjectInactive, Some("ZECL"), Some(eclRegistrationReference)) =>
         EclSubscriptionStatus(DeRegistered(eclRegistrationReference))
-      case (_, Some("ZECL"), Some(eclRegistrationReference))                      =>
+      case (_, Some("ZECL"), Some(eclRegistrationReference)) =>
         EclSubscriptionStatus(Subscribed(eclRegistrationReference))
-      case _                                                                      => EclSubscriptionStatus(NotSubscribed)
+      case _ => EclSubscriptionStatus(NotSubscribed)
     }
+
 }
 
 object SubscriptionStatusResponse {

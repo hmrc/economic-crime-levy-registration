@@ -19,7 +19,13 @@ package uk.gov.hmrc.economiccrimelevyregistration.connectors
 import com.typesafe.config.Config
 import org.apache.pekko.actor.ActorSystem
 import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, GetSubscriptionResponse, HipGetSubscriptionResponse, Subscription, SubscriptionStatusResponse}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  GetSubscriptionResponse,
+  HipGetSubscriptionResponse,
+  Subscription,
+  SubscriptionStatusResponse
+}
 import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
 import uk.gov.hmrc.http.client.HttpClientV2
 import play.api.http.{HeaderNames, MimeTypes}
@@ -39,8 +45,7 @@ class HipSubscriptionConnector @Inject() (
   override val configuration: Config,
   override val actorSystem: ActorSystem
 )(implicit ec: ExecutionContext)
-    extends BaseConnector
-    with SubscriptionConnector {
+    extends BaseConnector with SubscriptionConnector {
 
   private def hipHeaders(correlationId: String): Seq[(String, String)] =
     Seq(
@@ -68,7 +73,7 @@ class HipSubscriptionConnector @Inject() (
           url"${appConfig.hipBaseUrl}/etmp/RESTAdapter/economic-crime-levy/subscription/$safeId"
         )
         .withBody(Json.toJson(subscription))
-        .setHeader(hipHeaders(correlationId) *)
+        .setHeader(hipHeaders(correlationId)*)
         .executeAndDeserialise[CreateEclSubscriptionResponse]
     }
 
@@ -77,9 +82,10 @@ class HipSubscriptionConnector @Inject() (
       httpClient
         .get(url"${appConfig.hipBaseUrl}/etmp/RESTAdapter/economic-crime-levy/subscription/$eclReference")
         .setHeader(
-          hipHeaders(correlationId) *
+          hipHeaders(correlationId)*
         )
         .executeAndDeserialise[HipGetSubscriptionResponse]
         .map(_.success)
     }
+
 }

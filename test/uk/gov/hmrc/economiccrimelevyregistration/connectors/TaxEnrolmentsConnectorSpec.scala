@@ -34,7 +34,7 @@ class TaxEnrolmentsConnectorSpec extends SpecBase {
   val config: Config               = app.injector.instanceOf[Config]
 
   val mockRequestBuilder: RequestBuilder = mock[RequestBuilder]
-  val connector                          = new TaxEnrolmentsConnectorImpl(appConfig, mockHttpClient, config, actorSystem)
+  val connector = new TaxEnrolmentsConnectorImpl(appConfig, mockHttpClient, config, actorSystem)
 
   "enrol" should {
     "return successful empty response" in forAll { (createEnrolmentRequest: CreateEnrolmentRequest) =>

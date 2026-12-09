@@ -39,24 +39,24 @@ class NrsConnector @Inject() (
   httpClient: HttpClientV2,
   override val configuration: Config,
   override val actorSystem: ActorSystem
-)(implicit
-  ec: ExecutionContext
-) extends BaseConnector with Logging {
+)(implicit ec: ExecutionContext)
+    extends BaseConnector with Logging {
 
   private val nrsSubmissionUrl: String = s"${appConfig.nrsBaseUrl}/submission"
 
-  private def nrsHeaders: Seq[(String, String)] = Seq(
-    (HeaderNames.CONTENT_TYPE, MimeTypes.JSON),
-    (CustomHeaderNames.xApiKey, appConfig.nrsApiKey)
-  )
+  private def nrsHeaders: Seq[(String, String)] =
+    Seq(
+      (HeaderNames.CONTENT_TYPE, MimeTypes.JSON),
+      (CustomHeaderNames.xApiKey, appConfig.nrsApiKey)
+    )
 
-  def submitToNrs(nrsSubmission: NrsSubmission)(implicit
-    hc: HeaderCarrier
-  ): Future[NrsSubmissionResponse] =
+  def submitToNrs(nrsSubmission: NrsSubmission)(implicit hc: HeaderCarrier): Future[NrsSubmissionResponse] =
     retryFor[NrsSubmissionResponse]("NRS submission")(retryCondition) {
       httpClient
         .post(url"$nrsSubmissionUrl")
         .withBody(Json.toJson(nrsSubmission))
         .setHeader(nrsHeaders: _*)
         .executeAndDeserialise[NrsSubmissionResponse]
-    }}
+    }
+
+}

@@ -35,12 +35,16 @@ class CorrespondenceAddressDetailsSpec extends SpecBase {
   private val longAddressLine4: String = "Test line 4 that is longer than 35 characters"
 
   val lines1: (String, Seq[String]) = (organisation, Seq(addressLine1, addressLine2, region))
+
   val lines2: (String, Seq[String]) =
     (organisation, Seq(addressLine1, addressLine2, addressLine3, addressLine4, region, poBox))
+
   val lines3: (String, Seq[String]) =
     (addressLine1, Seq(addressLine2, addressLine3, addressLine4))
+
   val lines4: (String, Seq[String]) =
     (longAddressLine1, Seq(addressLine2, addressLine3, addressLine4))
+
   val lines5: (String, Seq[String]) =
     (longAddressLine1, Seq(longAddressLine2, longAddressLine3, longAddressLine4))
 

@@ -31,8 +31,10 @@ final case class SoleTraderEntityJourneyData(
 )
 
 object SoleTraderEntityJourneyData {
+
   implicit val format: OFormat[SoleTraderEntityJourneyData] =
     Json.format[SoleTraderEntityJourneyData]
+
 }
 
 final case class FullName(
@@ -41,6 +43,8 @@ final case class FullName(
 )
 
 object FullName {
+
   implicit val format: OFormat[FullName] =
     Json.format[FullName]
+
 }

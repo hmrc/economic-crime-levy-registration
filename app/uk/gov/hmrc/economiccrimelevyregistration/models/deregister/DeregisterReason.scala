@@ -28,17 +28,20 @@ object DeregisterReason {
   case object RegulatedByFcaOrGa extends DeregisterReason
 
   implicit val format: Format[DeregisterReason] = new Format[DeregisterReason] {
-    override def reads(json: JsValue): JsResult[DeregisterReason] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "NoLongerMeetsThreshold" => JsSuccess(NoLongerMeetsThreshold)
-          case "NoAmlActivity"          => JsSuccess(NoAmlActivity)
-          case "RegulatedByFcaOrGa"     => JsSuccess(RegulatedByFcaOrGa)
-          case s                        => JsError(s"$s is not a valid DeregisterReason")
-        }
-      case e: JsError          => e
-    }
+
+    override def reads(json: JsValue): JsResult[DeregisterReason] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "NoLongerMeetsThreshold" => JsSuccess(NoLongerMeetsThreshold)
+            case "NoAmlActivity"          => JsSuccess(NoAmlActivity)
+            case "RegulatedByFcaOrGa"     => JsSuccess(RegulatedByFcaOrGa)
+            case s                        => JsError(s"$s is not a valid DeregisterReason")
+          }
+        case e: JsError => e
+      }
 
     override def writes(o: DeregisterReason): JsValue = JsString(o.toString)
   }
+
 }

@@ -27,29 +27,10 @@ import scala.concurrent.ExecutionContext.global
 import scala.concurrent.{ExecutionContext, Future}
 
 abstract class ISpecBase
-    extends AnyWordSpec
-    with GuiceOneAppPerSuite
-    with BeforeAndAfterEach
-    with BeforeAndAfterAll
-    with Matchers
-    with Inspectors
-    with ScalaFutures
-    with DefaultAwaitTimeout
-    with Writeables
-    with EssentialActionCaller
-    with RouteInvokers
-    with LoneElement
-    with Inside
-    with OptionValues
-    with Results
-    with Status
-    with HeaderNames
-    with MimeTypes
-    with HttpProtocol
-    with HttpVerbs
-    with ResultExtractors
-    with WireMockHelper
-    with WireMockStubs
+    extends AnyWordSpec with GuiceOneAppPerSuite with BeforeAndAfterEach with BeforeAndAfterAll with Matchers
+    with Inspectors with ScalaFutures with DefaultAwaitTimeout with Writeables with EssentialActionCaller
+    with RouteInvokers with LoneElement with Inside with OptionValues with Results with Status with HeaderNames
+    with MimeTypes with HttpProtocol with HttpVerbs with ResultExtractors with WireMockHelper with WireMockStubs
     with IntegrationPatience {
 
   implicit lazy val system: ActorSystem        = ActorSystem()
@@ -117,7 +98,7 @@ abstract class ISpecBase
     val req = if (requiresAuth) fakeRequest.withHeaders("Authorization" -> "test") else fakeRequest
 
     route(app, req) match {
-      case None         => fail("Route does not exist")
+      case None => fail("Route does not exist")
       case Some(result) =>
         result.recoverWith { case t: Throwable =>
           errorHandler.onServerError(req, t)

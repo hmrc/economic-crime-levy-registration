@@ -108,11 +108,11 @@ trait EclTestData {
     Arbitrary {
       for {
         status <- arbEtmpSubscriptionStatus.arbitrary.retryUntil(s =>
-                    s match {
-                      case ContractObjectInactive => false
-                      case _                      => true
-                    }
-                  )
+          s match {
+            case ContractObjectInactive => false
+            case _                      => true
+          }
+        )
       } yield NonContractObjectInactiveEtmpSubscriptionStatus(status)
     }
 
@@ -159,53 +159,54 @@ trait EclTestData {
     } yield s"$firstPart@$secondPart.$thirdPart".toLowerCase
   }
 
-  implicit def arbCommonRegistrationData: Arbitrary[CommonRegistrationData] = Arbitrary {
-    for {
-      businessSector     <- Arbitrary.arbitrary[BusinessSector]
-      eclAddress          = EclAddress(
-                              organisation = Some("Test Org Name"),
-                              addressLine1 = Some("Test Address Line 1"),
-                              addressLine2 = Some("Test Address Line 2"),
-                              addressLine3 = None,
-                              addressLine4 = None,
-                              region = Some("Test Region"),
-                              postCode = Some("AB12 3DE"),
-                              poBox = None,
-                              countryCode = "GB"
-                            )
-      relevantAp12Months <- Arbitrary.arbitrary[Boolean]
-      relevantApLength   <- Arbitrary.arbitrary[Int]
-      relevantApRevenue  <- Arbitrary.arbitrary[BigDecimal]
-      firstContactName   <- stringsWithMaxLength(160)
-      firstContactRole   <- stringsWithMaxLength(160)
-      firstContactEmail  <- emailAddress(132)
-      firstContactNumber <- telephoneNumber(24)
-      internalId          = alphaNumericString
-    } yield CommonRegistrationData(
-      Registration
-        .empty(internalId = internalId)
-        .copy(
-          carriedOutAmlRegulatedActivityInCurrentFy = Some(true),
-          businessSector = Some(businessSector),
-          relevantAp12Months = Some(relevantAp12Months),
-          relevantApLength = if (relevantAp12Months) None else Some(relevantApLength),
-          relevantApRevenue = Some(relevantApRevenue),
-          revenueMeetsThreshold = Some(Arbitrary.arbitrary[Boolean].sample.get),
-          contacts = Contacts.empty.copy(
-            firstContactDetails = ContactDetails(
-              name = Some(firstContactName),
-              role = Some(firstContactRole),
-              emailAddress = Some(firstContactEmail),
-              telephoneNumber = Some(firstContactNumber)
-            ),
-            secondContact = Some(false)
-          ),
-          contactAddress = Some(eclAddress),
-          amlSupervisor = Some(AmlSupervisor(Hmrc, None)),
-          base64EncodedFields = Some(Base64EncodedFields(Some(base64EncodedNrsSubmissionHtml), None))
+  implicit def arbCommonRegistrationData: Arbitrary[CommonRegistrationData] =
+    Arbitrary {
+      for {
+        businessSector <- Arbitrary.arbitrary[BusinessSector]
+        eclAddress = EclAddress(
+          organisation = Some("Test Org Name"),
+          addressLine1 = Some("Test Address Line 1"),
+          addressLine2 = Some("Test Address Line 2"),
+          addressLine3 = None,
+          addressLine4 = None,
+          region = Some("Test Region"),
+          postCode = Some("AB12 3DE"),
+          poBox = None,
+          countryCode = "GB"
         )
-    )
-  }
+        relevantAp12Months <- Arbitrary.arbitrary[Boolean]
+        relevantApLength   <- Arbitrary.arbitrary[Int]
+        relevantApRevenue  <- Arbitrary.arbitrary[BigDecimal]
+        firstContactName   <- stringsWithMaxLength(160)
+        firstContactRole   <- stringsWithMaxLength(160)
+        firstContactEmail  <- emailAddress(132)
+        firstContactNumber <- telephoneNumber(24)
+        internalId = alphaNumericString
+      } yield CommonRegistrationData(
+        Registration
+          .empty(internalId = internalId)
+          .copy(
+            carriedOutAmlRegulatedActivityInCurrentFy = Some(true),
+            businessSector = Some(businessSector),
+            relevantAp12Months = Some(relevantAp12Months),
+            relevantApLength = if (relevantAp12Months) None else Some(relevantApLength),
+            relevantApRevenue = Some(relevantApRevenue),
+            revenueMeetsThreshold = Some(Arbitrary.arbitrary[Boolean].sample.get),
+            contacts = Contacts.empty.copy(
+              firstContactDetails = ContactDetails(
+                name = Some(firstContactName),
+                role = Some(firstContactRole),
+                emailAddress = Some(firstContactEmail),
+                telephoneNumber = Some(firstContactNumber)
+              ),
+              secondContact = Some(false)
+            ),
+            contactAddress = Some(eclAddress),
+            amlSupervisor = Some(AmlSupervisor(Hmrc, None)),
+            base64EncodedFields = Some(Base64EncodedFields(Some(base64EncodedNrsSubmissionHtml), None))
+          )
+      )
+    }
 
   def telephoneNumber(maxLength: Int): Gen[String] =
     RegexpGen.from(s"${Regex.telephoneNumber}").retryUntil(s => s.length <= maxLength && s.trim.nonEmpty)
@@ -385,7 +386,7 @@ trait EclTestData {
         commonRegistrationData       <- Arbitrary.arbitrary[CommonRegistrationData]
         registrationAdditionalInfo   <- Arbitrary.arbitrary[RegistrationAdditionalInfo]
         partnershipType              <- Arbitrary.arbitrary[ScottishOrGeneralPartnershipType]
-        partnershipName               = "Test Partnership Name"
+        partnershipName = "Test Partnership Name"
       } yield ValidScottishOrGeneralPartnershipRegistration(
         commonRegistrationData.registration.copy(
           entityType = Some(partnershipType.entityType),
@@ -433,37 +434,37 @@ trait EclTestData {
   implicit val arbPartnershipType: Arbitrary[PartnershipType] = Arbitrary {
     for {
       partnershipType <- Gen.oneOf(
-                           Seq(
-                             LimitedPartnership,
-                             LimitedLiabilityPartnership,
-                             GeneralPartnership,
-                             ScottishPartnership,
-                             ScottishLimitedPartnership
-                           )
-                         )
+        Seq(
+          LimitedPartnership,
+          LimitedLiabilityPartnership,
+          GeneralPartnership,
+          ScottishPartnership,
+          ScottishLimitedPartnership
+        )
+      )
     } yield PartnershipType(partnershipType)
   }
 
   implicit val arbScottishOrGeneralPartnershipType: Arbitrary[ScottishOrGeneralPartnershipType] = Arbitrary {
     for {
       scottishOrGeneralPartnershipType <- Gen.oneOf(
-                                            Seq(
-                                              GeneralPartnership,
-                                              ScottishPartnership
-                                            )
-                                          )
+        Seq(
+          GeneralPartnership,
+          ScottishPartnership
+        )
+      )
     } yield ScottishOrGeneralPartnershipType(scottishOrGeneralPartnershipType)
   }
 
   implicit val arbLimitedPartnershipType: Arbitrary[LimitedPartnershipType] = Arbitrary {
     for {
       limitedPartnershipType <- Gen.oneOf(
-                                  Seq(
-                                    LimitedPartnership,
-                                    LimitedLiabilityPartnership,
-                                    ScottishLimitedPartnership
-                                  )
-                                )
+        Seq(
+          LimitedPartnership,
+          LimitedLiabilityPartnership,
+          ScottishLimitedPartnership
+        )
+      )
     } yield LimitedPartnershipType(limitedPartnershipType)
   }
 
@@ -485,37 +486,39 @@ trait EclTestData {
     Option[AffinityGroup] ~ Option[String] ~ AgentInformation ~ Option[CredentialRole] ~ Option[String] ~
     Option[ItmpName] ~ Option[LocalDate] ~ Option[ItmpAddress]
 
-  def arbAuthRetrievals(internalId: Option[String]): Arbitrary[AuthRetrievals] = Arbitrary {
-    for {
-      confidenceLevel    <- Gen.oneOf(ConfidenceLevel.L50, ConfidenceLevel.L200, ConfidenceLevel.L250)
-      externalId         <- Arbitrary.arbitrary[Option[String]]
-      nino               <- Arbitrary.arbitrary[Option[String]]
-      saUtr              <- Arbitrary.arbitrary[Option[String]]
-      mdtpInformation    <- Gen.option(Gen.const(MdtpInformation("deviceId", "sessionId")))
-      credentialStrength <- Arbitrary.arbitrary[Option[String]]
-      loginTimes         <- Gen.const(LoginTimes(java.time.Instant.now, Some(java.time.Instant.now)))
-      credentials        <- Gen.option(Gen.const(Credentials("providerId", "providerType")))
-      dateOfBirth        <- Arbitrary.arbitrary[Option[LocalDate]]
-      email              <- Arbitrary.arbitrary[Option[String]]
-      affinityGroup      <- Gen.option(Gen.oneOf(AffinityGroup.Individual, AffinityGroup.Organisation, AffinityGroup.Agent))
-      agentInformation   <- Gen.const(AgentInformation(None, None, None))
-      credentialRole     <- Gen.const(None: Option[CredentialRole])
-      groupIdentifier    <- Arbitrary.arbitrary[Option[String]]
-      itmpName           <- Gen.option(Gen.const(ItmpName(None, None, None)))
-      itmpAddress        <- Gen.option(Gen.const(ItmpAddress(None, None, None, None, None, None, None, None)))
-    } yield internalId and externalId and confidenceLevel and nino and saUtr and
-      mdtpInformation and credentialStrength and loginTimes and
-      credentials and dateOfBirth and email and
-      affinityGroup and agentInformation.agentCode and agentInformation and credentialRole and
-      groupIdentifier and itmpName and dateOfBirth and itmpAddress
-  }
+  def arbAuthRetrievals(internalId: Option[String]): Arbitrary[AuthRetrievals] =
+    Arbitrary {
+      for {
+        confidenceLevel    <- Gen.oneOf(ConfidenceLevel.L50, ConfidenceLevel.L200, ConfidenceLevel.L250)
+        externalId         <- Arbitrary.arbitrary[Option[String]]
+        nino               <- Arbitrary.arbitrary[Option[String]]
+        saUtr              <- Arbitrary.arbitrary[Option[String]]
+        mdtpInformation    <- Gen.option(Gen.const(MdtpInformation("deviceId", "sessionId")))
+        credentialStrength <- Arbitrary.arbitrary[Option[String]]
+        loginTimes         <- Gen.const(LoginTimes(java.time.Instant.now, Some(java.time.Instant.now)))
+        credentials        <- Gen.option(Gen.const(Credentials("providerId", "providerType")))
+        dateOfBirth        <- Arbitrary.arbitrary[Option[LocalDate]]
+        email              <- Arbitrary.arbitrary[Option[String]]
+        affinityGroup <-
+          Gen.option(Gen.oneOf(AffinityGroup.Individual, AffinityGroup.Organisation, AffinityGroup.Agent))
+        agentInformation <- Gen.const(AgentInformation(None, None, None))
+        credentialRole   <- Gen.const(None: Option[CredentialRole])
+        groupIdentifier  <- Arbitrary.arbitrary[Option[String]]
+        itmpName         <- Gen.option(Gen.const(ItmpName(None, None, None)))
+        itmpAddress      <- Gen.option(Gen.const(ItmpAddress(None, None, None, None, None, None, None, None)))
+      } yield internalId and externalId and confidenceLevel and nino and saUtr and
+        mdtpInformation and credentialStrength and loginTimes and
+        credentials and dateOfBirth and email and
+        affinityGroup and agentInformation.agentCode and agentInformation and credentialRole and
+        groupIdentifier and itmpName and dateOfBirth and itmpAddress
+    }
 
   def arbValidNrsSubmission(request: FakeRequest[AnyContentAsEmpty.type], clock: Clock): Arbitrary[ValidNrsSubmission] =
     Arbitrary {
       for {
         eclRegistrationReference <- Arbitrary.arbitrary[String]
         nrsIdentityData          <- Arbitrary.arbitrary[NrsIdentityData]
-        authorisedRequest         = AuthorisedRequest(request, nrsIdentityData.internalId, nrsIdentityData)
+        authorisedRequest = AuthorisedRequest(request, nrsIdentityData.internalId, nrsIdentityData)
       } yield ValidNrsSubmission(
         base64EncodedNrsSubmissionHtml = base64EncodedNrsSubmissionHtml,
         eclRegistrationReference = eclRegistrationReference,
@@ -530,8 +533,8 @@ trait EclTestData {
             identityData = nrsIdentityData,
             userAuthToken = authorisedRequest.headers.get(HeaderNames.authorisation).get,
             headerData = new JsObject(authorisedRequest.headers.toMap.map(x => x._1 -> JsString(x._2 mkString ","))),
-            searchKeys = NrsSearchKeys(
-              eclRegistrationReference = eclRegistrationReference
+            searchKeys = NrsSearchKeys(eclRegistrationReference =
+              eclRegistrationReference
             )
           )
         )
@@ -655,4 +658,5 @@ trait EclTestData {
       )
     )
   }
+
 }

@@ -26,4 +26,5 @@ trait AuditEvent {
 
   def extendedDataEvent: ExtendedDataEvent =
     ExtendedDataEvent(auditSource = auditSource, auditType = auditType, detail = detailJson)
+
 }

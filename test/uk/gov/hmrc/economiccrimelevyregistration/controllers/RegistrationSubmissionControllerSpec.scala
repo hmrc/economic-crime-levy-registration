@@ -30,10 +30,23 @@ import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.EntityType.Charity
 import uk.gov.hmrc.economiccrimelevyregistration.models.RegistrationType.{Amendment, Initial}
-import uk.gov.hmrc.economiccrimelevyregistration.models.errors.{DataRetrievalError, DataValidationError, RegistrationError, ResponseError}
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, EclSubscription}
+import uk.gov.hmrc.economiccrimelevyregistration.models.errors.{
+  DataRetrievalError,
+  DataValidationError,
+  RegistrationError,
+  ResponseError
+}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  EclSubscription
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.nrs.NrsSubmissionResponse
-import uk.gov.hmrc.economiccrimelevyregistration.models.{Base64EncodedFields, EntityType, Registration, RegistrationAdditionalInfo}
+import uk.gov.hmrc.economiccrimelevyregistration.models.{
+  Base64EncodedFields,
+  EntityType,
+  Registration,
+  RegistrationAdditionalInfo
+}
 import uk.gov.hmrc.economiccrimelevyregistration.services.*
 
 import java.util.Base64
@@ -116,7 +129,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           val result: Future[Result] =
             controller.submitRegistration(registration.internalId)(fakeRequest)
 
-          status(result)        shouldBe OK
+          status(result) shouldBe OK
           contentAsJson(result) shouldBe Json.toJson(subscriptionResponse.success)
 
           verify(mockNrsService, times(1)).submitToNrs(
@@ -173,7 +186,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           val result: Future[Result] =
             controller.submitRegistration(registration.internalId)(fakeRequest)
 
-          status(result)        shouldBe OK
+          status(result) shouldBe OK
           contentAsJson(result) shouldBe Json.toJson(subscriptionResponse.success)
 
           verify(mockNrsService, times(0)).submitToNrs(
@@ -194,7 +207,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           subscriptionResponse: CreateEclSubscriptionResponse,
           registrationAdditionalInfo: RegistrationAdditionalInfo
         ) =>
-          val html         = "<html><head></head><body></body></html>"
+          val html = "<html><head></head><body></body></html>"
           val registration = aRegistration.copy(
             entityType = Some(Charity),
             registrationType = Some(Initial),
@@ -216,7 +229,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           val result: Future[Result] =
             controller.submitRegistration(registration.internalId)(fakeRequest)
 
-          status(result)        shouldBe OK
+          status(result) shouldBe OK
           contentAsJson(result) shouldBe Json.toJson(subscriptionResponse.success)
       }
 
@@ -245,7 +258,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           val result: Future[Result] =
             controller.submitRegistration(registration.internalId)(fakeRequest)
 
-          status(result)        shouldBe BAD_REQUEST
+          status(result) shouldBe BAD_REQUEST
           contentAsJson(result) shouldBe Json.toJson(
             ResponseError.badRequestError("Invalid data")
           )
@@ -271,7 +284,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
 
             when(mockAppConfig.amendRegistrationNrsEnabled).thenReturn(true)
 
-            val html         = "<html><head></head><body></body></html>"
+            val html = "<html><head></head><body></body></html>"
             val registration = aRegistration.copy(
               registrationType = Some(Amendment),
               entityType = Some(entityType),
@@ -300,7 +313,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
             val result: Future[Result] =
               controller.submitRegistration(registration.internalId)(fakeRequest)
 
-            status(result)        shouldBe OK
+            status(result) shouldBe OK
             contentAsJson(result) shouldBe Json.toJson(subscriptionResponse.success)
 
             verify(mockNrsService, times(1)).submitToNrs(
@@ -324,7 +337,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
 
             when(mockAppConfig.amendRegistrationNrsEnabled).thenReturn(false)
 
-            val html         = "<html><head></head><body></body></html>"
+            val html = "<html><head></head><body></body></html>"
             val registration = aRegistration.copy(
               registrationType = Some(Amendment),
               entityType = Some(Charity),
@@ -350,7 +363,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
             val result: Future[Result] =
               controller.submitRegistration(registration.internalId)(fakeRequest)
 
-            status(result)        shouldBe OK
+            status(result) shouldBe OK
             contentAsJson(result) shouldBe Json.toJson(subscriptionResponse.success)
 
             verify(mockNrsService, times(0)).submitToNrs(
@@ -385,7 +398,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           val result: Future[Result] =
             controller.submitRegistration(registration.internalId)(fakeRequest)
 
-          status(result)        shouldBe BAD_REQUEST
+          status(result) shouldBe BAD_REQUEST
           contentAsJson(result) shouldBe Json.toJson(
             ResponseError.badRequestError("Invalid data")
           )
@@ -406,7 +419,7 @@ class RegistrationSubmissionControllerSpec extends SpecBase {
           when(mockAppConfig.amendRegistrationNrsEnabled)
             .thenReturn(true)
 
-          val html         = "<html><head></head><body></body></html>"
+          val html = "<html><head></head><body></body></html>"
           val registration = aRegistration.copy(
             registrationType = Some(Amendment),
             entityType = Some(Charity),

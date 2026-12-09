@@ -84,7 +84,7 @@ class RegistrationAdditionalInfoControllerSpec extends SpecBase {
         val result: Future[Result] =
           controller.get(registrationAdditionalInfo.internalId)(fakeRequest)
 
-        status(result)        shouldBe OK
+        status(result) shouldBe OK
         contentAsJson(result) shouldBe Json.toJson(registrationAdditionalInfo)
     }
 

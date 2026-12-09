@@ -19,12 +19,13 @@ package uk.gov.hmrc.economiccrimelevyregistration.models.deregister
 import play.api.libs.json.{JsResultException, Json}
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
+
 class DeregisterReasonSpec extends SpecBase {
 
   "reads" should {
     "return error when trying to deserialize unknown DeregisterReason" in forAll {
       (deregisterReason: DeregisterReason) =>
-        val json  = Json.toJson("Unknown")
+        val json = Json.toJson("Unknown")
         val error = intercept[JsResultException] {
           json.as[DeregisterReason] shouldBe deregisterReason
         }

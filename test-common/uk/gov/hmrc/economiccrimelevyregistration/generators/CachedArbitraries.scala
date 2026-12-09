@@ -43,9 +43,11 @@ object CachedArbitraries extends EclTestData {
 
   private def nonEmptyString: Gen[String]    = Gen.alphaNumStr.suchThat(_.nonEmpty)
   private def optString: Gen[Option[String]] = Gen.option(nonEmptyString)
-  private def genInstant: Gen[Instant]       =
+
+  private def genInstant: Gen[Instant] =
     Gen.long.map(l => Instant.ofEpochMilli(math.abs(l) % System.currentTimeMillis()))
-  private def genLocalDate: Gen[LocalDate]   = Gen.choose(0L, 365L * 50).map(LocalDate.ofEpochDay)
+
+  private def genLocalDate: Gen[LocalDate] = Gen.choose(0L, 365L * 50).map(LocalDate.ofEpochDay)
 
   implicit lazy val arbChannel: Arbitrary[Channel] = Arbitrary(Gen.oneOf(Channel.Online, Channel.Offline))
 
