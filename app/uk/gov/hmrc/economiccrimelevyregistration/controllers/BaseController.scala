@@ -23,7 +23,12 @@ import play.api.mvc.Results.Status
 import uk.gov.hmrc.economiccrimelevyregistration.models.deregister.Deregistration
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.ResponseError
 import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.CreateEclSubscriptionResponsePayload
-import uk.gov.hmrc.economiccrimelevyregistration.models.{EclSubscriptionStatus, Registration, RegistrationAdditionalInfo, SessionData}
+import uk.gov.hmrc.economiccrimelevyregistration.models.{
+  EclSubscriptionStatus,
+  Registration,
+  RegistrationAdditionalInfo,
+  SessionData
+}
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -36,6 +41,7 @@ trait BaseController {
         err => Status(err.code.statusCode)(Json.toJson(err)),
         response => c.getResponse(response, responseCode)
       )
+
   }
 
   trait Converter[R] {
@@ -49,44 +55,60 @@ trait BaseController {
 
   implicit val registrationAdditionalInfoResponse: Converter[RegistrationAdditionalInfo] =
     new Converter[RegistrationAdditionalInfo] {
-      override def getResponse(response: RegistrationAdditionalInfo, responseCode: Int): Result = Status(responseCode)(
-        Json.toJson(response)
-      )
+
+      override def getResponse(response: RegistrationAdditionalInfo, responseCode: Int): Result =
+        Status(responseCode)(
+          Json.toJson(response)
+        )
+
     }
 
   implicit val sessionDataResponse: Converter[SessionData] =
     new Converter[SessionData] {
+
       override def getResponse(response: SessionData, responseCode: Int): Result =
         Status(responseCode)(Json.toJson(response))
+
     }
 
   implicit val registrationResponse: Converter[Registration] =
     new Converter[Registration] {
+
       override def getResponse(response: Registration, responseCode: Int): Result =
         Status(responseCode)(Json.toJson(response))
+
     }
 
   implicit val eclSubscriptionStatusResponse: Converter[EclSubscriptionStatus] =
     new Converter[EclSubscriptionStatus] {
+
       override def getResponse(response: EclSubscriptionStatus, responseCode: Int): Result =
         Status(responseCode)(Json.toJson(response))
+
     }
 
   implicit val booleanResponse: Converter[Boolean] =
     new Converter[Boolean] {
+
       override def getResponse(response: Boolean, responseCode: Int): Result =
         Status(responseCode)(Json.toJson(response))
+
     }
 
   implicit val createEclSubscriptionResponsePayloadResponse: Converter[CreateEclSubscriptionResponsePayload] =
     new Converter[CreateEclSubscriptionResponsePayload] {
+
       override def getResponse(response: CreateEclSubscriptionResponsePayload, responseCode: Int): Result =
         Status(responseCode)(Json.toJson(response))
+
     }
 
   implicit val deRegistrationResponse: Converter[Deregistration] =
     new Converter[Deregistration] {
+
       override def getResponse(response: Deregistration, responseCode: Int): Result =
         Status(responseCode)(Json.toJson(response))
+
     }
+
 }

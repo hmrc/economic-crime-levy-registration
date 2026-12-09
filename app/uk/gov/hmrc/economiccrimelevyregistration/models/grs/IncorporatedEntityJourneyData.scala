@@ -27,8 +27,10 @@ final case class IncorporatedEntityJourneyData(
 )
 
 object IncorporatedEntityJourneyData {
+
   implicit val format: OFormat[IncorporatedEntityJourneyData] =
     Json.format[IncorporatedEntityJourneyData]
+
 }
 
 final case class CompanyProfile(
@@ -54,6 +56,8 @@ final case class IncorporatedEntityAddress(
 )
 
 object IncorporatedEntityAddress {
+
   implicit val format: OFormat[IncorporatedEntityAddress] =
     Json.format[IncorporatedEntityAddress]
+
 }

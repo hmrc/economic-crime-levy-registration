@@ -56,7 +56,7 @@ class AuthorisedActionSpec extends SpecBase {
 
       val result: Future[Result] = authorisedAction.invokeBlock(fakeRequest, testAction)
 
-      status(result)          shouldBe OK
+      status(result) shouldBe OK
       contentAsString(result) shouldBe "Test"
     }
 

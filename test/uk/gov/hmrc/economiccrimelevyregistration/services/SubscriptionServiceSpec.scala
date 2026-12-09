@@ -21,11 +21,18 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.*
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
 import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
-import uk.gov.hmrc.economiccrimelevyregistration.connectors.{HipSubscriptionConnector, IntegrationFrameworkConnector, TaxEnrolmentsConnector}
+import uk.gov.hmrc.economiccrimelevyregistration.connectors.{
+  HipSubscriptionConnector,
+  IntegrationFrameworkConnector,
+  TaxEnrolmentsConnector
+}
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.eacd.CreateEnrolmentRequest
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.SubscriptionSubmissionError
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, EclSubscription}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  EclSubscription
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.{KnownFactsWorkItem, Registration}
 import uk.gov.hmrc.economiccrimelevyregistration.repositories.KnownFactsQueueRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
@@ -48,8 +55,8 @@ class SubscriptionServiceSpec extends SpecBase {
   val mockAuditConnector: AuditConnector                               = mock[AuditConnector]
   val mockAppConfig: AppConfig                                         = mock[AppConfig]
   val errorMessage                                                     = "Error message"
-  val upstreamErrorResponse: UpstreamErrorResponse                     = UpstreamErrorResponse(errorMessage, INTERNAL_SERVER_ERROR)
-  private val dateFormatter                                            = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.UTC)
+  val upstreamErrorResponse: UpstreamErrorResponse = UpstreamErrorResponse(errorMessage, INTERNAL_SERVER_ERROR)
+  private val dateFormatter                        = DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.UTC)
 
   lazy val service = new SubscriptionService(
     mockIntegrationFrameworkConnector,
@@ -332,7 +339,7 @@ class SubscriptionServiceSpec extends SpecBase {
     }
   }
 
-  "executeCallToTaxEnrolment"         should {
+  "executeCallToTaxEnrolment" should {
     "return Left - SubscriptionSubmissionError.BadGateway when call to taxEnrolmentsConnector fails with 4xx error" in forAll {
       (
         workItem: WorkItem[KnownFactsWorkItem],

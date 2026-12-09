@@ -46,9 +46,8 @@ import scala.util.{Failure, Success, Try}
 class DmsService @Inject() (
   dmsConnector: DmsConnector,
   appConfig: AppConfig
-)(implicit
-  ec: ExecutionContext
-) extends ErrorHandler {
+)(implicit ec: ExecutionContext)
+    extends ErrorHandler {
 
   def submitToDms(base64EncodedDmsSubmissionHtml: Option[String], now: Instant, registrationType: RegistrationType)(
     implicit hc: HeaderCarrier
@@ -72,9 +71,9 @@ class DmsService @Inject() (
                   case Success(pdfResult) => Right(pdfResult)
                   case Failure(e)         => Left(DmsSubmissionError.InternalUnexpectedError(Some(e.getCause)))
                 }
-              case Failure(e)      => Left(DmsSubmissionError.InternalUnexpectedError(Some(e.getCause)))
+              case Failure(e) => Left(DmsSubmissionError.InternalUnexpectedError(Some(e.getCause)))
             }
-          case None        =>
+          case None =>
             Left(DmsSubmissionError.BadGateway("base64EncodedDmsSubmissionHtml field not provided", BAD_GATEWAY))
         }
       )
@@ -144,4 +143,5 @@ class DmsService @Inject() (
           case NonFatal(thr) => Left(DmsSubmissionError.InternalUnexpectedError(Some(thr)))
         }
     }
+
 }

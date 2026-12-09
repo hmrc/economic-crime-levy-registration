@@ -29,15 +29,17 @@ import scala.concurrent.Future
 
 class DmsConnectorSpec extends SpecBase {
 
-  override def configOverrides: Map[String, Any] = Map(
-    "http-verbs.retries.intervals" -> List("1ms")
-  )
+  override def configOverrides: Map[String, Any] =
+    Map(
+      "http-verbs.retries.intervals" -> List("1ms")
+    )
 
   val actorSystem: ActorSystem           = ActorSystem("test")
   val config: Config                     = app.injector.instanceOf[Config]
   val mockRequestBuilder: RequestBuilder = mock[RequestBuilder]
   val mockHttpClient: HttpClientV2       = mock[HttpClientV2]
-  val connector                          = new DmsConnector(
+
+  val connector = new DmsConnector(
     mockHttpClient,
     appConfig,
     config,

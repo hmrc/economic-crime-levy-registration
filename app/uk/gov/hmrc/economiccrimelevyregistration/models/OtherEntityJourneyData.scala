@@ -33,15 +33,17 @@ final case class OtherEntityJourneyData(
 object OtherEntityJourneyData {
   implicit val format: OFormat[OtherEntityJourneyData] = Json.format[OtherEntityJourneyData]
 
-  def empty(): OtherEntityJourneyData = OtherEntityJourneyData(
-    businessName = None,
-    charityRegistrationNumber = None,
-    companyRegistrationNumber = None,
-    utrType = None,
-    ctUtr = None,
-    saUtr = None,
-    postcode = None,
-    isCtUtrPresent = None,
-    isUkCrnPresent = None
-  )
+  def empty(): OtherEntityJourneyData =
+    OtherEntityJourneyData(
+      businessName = None,
+      charityRegistrationNumber = None,
+      companyRegistrationNumber = None,
+      utrType = None,
+      ctUtr = None,
+      saUtr = None,
+      postcode = None,
+      isCtUtrPresent = None,
+      isUkCrnPresent = None
+    )
+
 }

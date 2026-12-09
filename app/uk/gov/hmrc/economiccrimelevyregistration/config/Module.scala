@@ -21,13 +21,17 @@ import play.api.{Configuration, Environment}
 import uk.gov.hmrc.economiccrimelevyregistration.connectors.*
 import uk.gov.hmrc.economiccrimelevyregistration.controllers.actions.{AuthorisedAction, BaseAuthorisedAction}
 import uk.gov.hmrc.economiccrimelevyregistration.services.KnownFactsQueuePullScheduler
-import uk.gov.hmrc.economiccrimelevyregistration.testonly.connectors.{StubEnrolmentStoreProxyConnector, StubTaxEnrolmentsConnector}
+import uk.gov.hmrc.economiccrimelevyregistration.testonly.connectors.{
+  StubEnrolmentStoreProxyConnector,
+  StubTaxEnrolmentsConnector
+}
 
 import java.time.{Clock, ZoneOffset}
 
 class Module(environment: Environment, configuration: Configuration) extends AbstractModule {
 
   override def configure(): Unit = {
+    bind(classOf[Initialise]).asEagerSingleton()
     bind(classOf[AuthorisedAction]).to(classOf[BaseAuthorisedAction]).asEagerSingleton()
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone.withZone(ZoneOffset.UTC))
     bind(classOf[KnownFactsQueuePullScheduler]).asEagerSingleton()
@@ -67,4 +71,5 @@ class Module(environment: Environment, configuration: Configuration) extends Abs
         .asEagerSingleton()
     }
   }
+
 }

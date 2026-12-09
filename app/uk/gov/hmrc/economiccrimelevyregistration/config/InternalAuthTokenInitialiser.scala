@@ -43,8 +43,7 @@ class InternalAuthTokenInitialiserImpl @Inject() (
   appConfig: AppConfig,
   httpClient: HttpClientV2
 )(implicit ec: ExecutionContext)
-    extends InternalAuthTokenInitialiser
-    with Logging {
+    extends InternalAuthTokenInitialiser with Logging {
 
   override val initialised: Future[Done] = {
     val authToken = ensureAuthToken()
@@ -238,4 +237,5 @@ class InternalAuthTokenInitialiserImpl @Inject() (
         }
       }
   }
+
 }

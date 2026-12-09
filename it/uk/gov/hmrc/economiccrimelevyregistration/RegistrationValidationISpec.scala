@@ -33,7 +33,7 @@ class RegistrationValidationISpec extends ISpecBase {
     "return 200 OK when the registration data is valid" in {
       stubAuthorised()
 
-      val validRegistration   =
+      val validRegistration =
         LazyList.continually(Arbitrary.arbitrary[ValidCharityRegistration].sample).flatten.head
       val updatedRegistration =
         validRegistration.registration
@@ -65,7 +65,7 @@ class RegistrationValidationISpec extends ISpecBase {
     "return 200 OK with true in the JSON response body when the registration data is invalid" in {
       stubAuthorised()
 
-      val internalId                 = LazyList.continually(Arbitrary.arbitrary[String].sample).flatten.head
+      val internalId = LazyList.continually(Arbitrary.arbitrary[String].sample).flatten.head
       val registrationAdditionalInfo =
         LazyList.continually(Arbitrary.arbitrary[RegistrationAdditionalInfo].sample).flatten.head
 
@@ -91,7 +91,7 @@ class RegistrationValidationISpec extends ISpecBase {
       lazy val validationResult =
         callRoute(FakeRequest(routes.RegistrationValidationController.checkForValidationErrors(internalId)))
 
-      status(validationResult)        shouldBe OK
+      status(validationResult) shouldBe OK
       contentAsJson(validationResult) shouldBe Json.toJson(
         "Entity type is missing"
       )

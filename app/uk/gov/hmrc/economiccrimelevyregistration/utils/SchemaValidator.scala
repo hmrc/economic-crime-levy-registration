@@ -39,7 +39,7 @@ class SchemaValidator @Inject() () {
 
   private def parseJson(jsonString: String): Either[DataValidationError, circeJson] =
     circeParse(jsonString) match {
-      case Left(error)  =>
+      case Left(error) =>
         Left(
           DataValidationError.DataInvalid(
             "Could not transform play JSON into circe JSON for schema validation." +
@@ -51,10 +51,11 @@ class SchemaValidator @Inject() () {
 
   private def validateJson(json: circeJson, schema: Schema): Either[DataValidationError, Unit] =
     schema.validate(json) match {
-      case Valid(_)   => Right(())
+      case Valid(_) => Right(())
       case Invalid(e) =>
         Left(
           DataValidationError.SchemaValidationError(s"Schema validation error: ${e.toList.mkString(", ")}")
         )
     }
+
 }

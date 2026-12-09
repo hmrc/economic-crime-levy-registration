@@ -38,8 +38,7 @@ class KnownFactsQueuePullScheduler @Inject() (
   knownFactsQueueRepository: KnownFactsQueueRepository,
   enrolmentStoreProxyConnector: EnrolmentStoreProxyConnector
 )(implicit executionContext: ExecutionContext)
-    extends Logging
-    with ErrorHandler {
+    extends Logging with ErrorHandler {
 
   actorSystem.scheduler.scheduleAtFixedRate(initialDelay = 10.seconds, interval = 1.minute) { () =>
     processKnownFacts
@@ -52,13 +51,14 @@ class KnownFactsQueuePullScheduler @Inject() (
       _        <- upsertKnownFacts(workItem).asResponseError
     } yield ()
   }
+
   private def pullOutstandingWorkItem: EitherT[Future, KnownFactsError, WorkItem[KnownFactsWorkItem]] = {
     val now: Instant = Instant.now()
     EitherT {
       knownFactsQueueRepository
         .pullOutstanding(now, now)
         .map {
-          case None        =>
+          case None =>
             Left(KnownFactsError.NotFound("No known facts to process for failed enrolments"))
           case Some(value) => Right(value)
         }
@@ -69,8 +69,8 @@ class KnownFactsQueuePullScheduler @Inject() (
     workItem: WorkItem[KnownFactsWorkItem]
   ): EitherT[Future, KnownFactsError, Unit] =
     EitherT {
-      val upsertKnownFactsRequest = UpsertKnownFactsRequest(
-        verifiers = Seq(KeyValue(EclEnrolment.verifierKey, workItem.item.eclRegistrationDate))
+      val upsertKnownFactsRequest = UpsertKnownFactsRequest(verifiers =
+        Seq(KeyValue(EclEnrolment.verifierKey, workItem.item.eclRegistrationDate))
       )
 
       enrolmentStoreProxyConnector
@@ -91,4 +91,5 @@ class KnownFactsQueuePullScheduler @Inject() (
           )
         }
     }
+
 }

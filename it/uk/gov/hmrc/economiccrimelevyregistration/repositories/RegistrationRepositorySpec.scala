@@ -16,19 +16,15 @@ import java.time.{Clock, Instant, ZoneId}
 import scala.concurrent.ExecutionContext.Implicits.global
 
 class RegistrationRepositorySpec
-    extends AnyWordSpec
-    with Matchers
-    with DefaultPlayMongoRepositorySupport[Registration]
-    with ScalaFutures
-    with IntegrationPatience
-    with OptionValues {
+    extends AnyWordSpec with Matchers with DefaultPlayMongoRepositorySupport[Registration] with ScalaFutures
+    with IntegrationPatience with OptionValues {
 
   private val now              = Instant.now.truncatedTo(ChronoUnit.MILLIS)
   private val stubClock: Clock = Clock.fixed(now, ZoneId.systemDefault)
 
   private val registration = Registration
-    .empty(
-      internalId = "test-id"
+    .empty(internalId =
+      "test-id"
     )
     .copy(lastUpdated = Some(Instant.ofEpochSecond(1)))
 
@@ -49,7 +45,7 @@ class RegistrationRepositorySpec
       val setResult     = repository.upsert(registration).futureValue
       val updatedRecord = find(Filters.equal("internalId", registration.internalId)).futureValue.headOption.value
 
-      setResult     shouldEqual true
+      setResult shouldEqual true
       updatedRecord shouldEqual expectedResult
     }
 
@@ -61,7 +57,7 @@ class RegistrationRepositorySpec
       val setResult     = repository.upsert(registration).futureValue
       val updatedRecord = find(Filters.equal("internalId", registration.internalId)).futureValue.headOption.value
 
-      setResult     shouldEqual true
+      setResult shouldEqual true
       updatedRecord shouldEqual expectedResult
     }
   }
@@ -87,7 +83,7 @@ class RegistrationRepositorySpec
 
       val result = repository.clear(registration.internalId).futureValue
 
-      result                                         shouldEqual true
+      result shouldEqual true
       repository.get(registration.internalId).futureValue should not be defined
     }
 

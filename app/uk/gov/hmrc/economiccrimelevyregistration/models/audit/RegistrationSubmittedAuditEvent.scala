@@ -23,7 +23,7 @@ sealed trait RequestStatus
 
 object RequestStatus {
   case object Success extends RequestStatus
-  case object Failed extends RequestStatus
+  case object Failed  extends RequestStatus
 
   implicit val writes: Writes[RequestStatus] = (o: RequestStatus) => JsString(o.toString)
 }

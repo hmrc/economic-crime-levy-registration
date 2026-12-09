@@ -48,42 +48,41 @@ class RegistrationSubmissionController @Inject() (
   subscriptionService: SubscriptionService,
   appConfig: AppConfig
 )(implicit ec: ExecutionContext)
-    extends BackendController(cc)
-    with BaseController
-    with ErrorHandler {
+    extends BackendController(cc) with BaseController with ErrorHandler {
 
-  def submitRegistration(id: String): Action[AnyContent] = authorise.async { implicit request =>
-    implicit val hc: HeaderCarrier = CorrelationIdHelper.headerCarrierWithCorrelationId(request)
+  def submitRegistration(id: String): Action[AnyContent] =
+    authorise.async { implicit request =>
+      implicit val hc: HeaderCarrier = CorrelationIdHelper.headerCarrierWithCorrelationId(request)
 
-    (for {
-      registration   <- registrationService.getRegistration(id).asResponseError
-      additionalInfo <- registrationAdditionalInfoService.get(registration.internalId).asResponseError
-      response       <- if (registration.isRegistration) {
-                          registerForEcl(registration, Some(additionalInfo))
-                        } else {
-                          subscribeToEcl(registration, additionalInfo)
-                        }
-    } yield response).convertToResult(OK)
-  }
+      (for {
+        registration   <- registrationService.getRegistration(id).asResponseError
+        additionalInfo <- registrationAdditionalInfoService.get(registration.internalId).asResponseError
+        response <- if (registration.isRegistration) {
+          registerForEcl(registration, Some(additionalInfo))
+        } else {
+          subscribeToEcl(registration, additionalInfo)
+        }
+      } yield response).convertToResult(OK)
+    }
 
   private def subscribeToEcl(registration: Registration, additionalInfo: RegistrationAdditionalInfo)(implicit
     hc: HeaderCarrier,
     request: AuthorisedRequest[_]
   ): EitherT[Future, ResponseError, CreateEclSubscriptionResponsePayload] =
     for {
-      sub      <- registrationValidationService
-                    .validateSubscription(EclRegistrationModel(registration, Some(additionalInfo)))
-                    .asResponseError
+      sub <- registrationValidationService
+        .validateSubscription(EclRegistrationModel(registration, Some(additionalInfo)))
+        .asResponseError
       response <- subscriptionService.subscribeToEcl(sub, registration, None).asResponseError
-      _         = if (appConfig.nrsSubmissionEnabled) {
-                    nrsService
-                      .submitToNrs(
-                        registration.base64EncodedFields.flatMap(_.nrsSubmissionHtml),
-                        response.success.eclReference,
-                        appConfig.eclFirstTimeRegistrationNotableEvent
-                      )
-                      .asResponseError
-                  }
+      _ = if (appConfig.nrsSubmissionEnabled) {
+        nrsService
+          .submitToNrs(
+            registration.base64EncodedFields.flatMap(_.nrsSubmissionHtml),
+            response.success.eclReference,
+            appConfig.eclFirstTimeRegistrationNotableEvent
+          )
+          .asResponseError
+      }
     } yield response.success
 
   private def registerForEcl(
@@ -94,26 +93,26 @@ class RegistrationSubmissionController @Inject() (
     request: AuthorisedRequest[_]
   ): EitherT[Future, ResponseError, CreateEclSubscriptionResponsePayload] =
     for {
-      _                <- registrationValidationService
-                            .validateRegistration(EclRegistrationModel(registration, registrationAdditionalInfo))
-                            .asResponseError
-      now               = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+      _ <- registrationValidationService
+        .validateRegistration(EclRegistrationModel(registration, registrationAdditionalInfo))
+        .asResponseError
+      now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
       registrationType <- valueOrError(registration.registrationType, "Registration type")
-      response         <- dmsService
-                            .submitToDms(
-                              registration.base64EncodedFields.flatMap(_.dmsSubmissionHtml),
-                              now,
-                              registrationType
-                            )
-                            .asResponseError
-      additionalInfo   <-
+      response <- dmsService
+        .submitToDms(
+          registration.base64EncodedFields.flatMap(_.dmsSubmissionHtml),
+          now,
+          registrationType
+        )
+        .asResponseError
+      additionalInfo <-
         valueOrError(registrationAdditionalInfo, "Registration additional info")
-      _                <- submitToNrsIfAmendment(registration, additionalInfo).asResponseError
-      _                 = auditService.successfulSubscriptionAndEnrolment(
-                            registration,
-                            response.eclReference,
-                            additionalInfo.liabilityYear
-                          )
+      _ <- submitToNrsIfAmendment(registration, additionalInfo).asResponseError
+      _ = auditService.successfulSubscriptionAndEnrolment(
+        registration,
+        response.eclReference,
+        additionalInfo.liabilityYear
+      )
     } yield response
 
   private def submitToNrsIfAmendment(
@@ -123,13 +122,13 @@ class RegistrationSubmissionController @Inject() (
     if (appConfig.amendRegistrationNrsEnabled && registration.registrationType.contains(Amendment)) {
       for {
         eclReference <- eclReferenceFromAdditionalInfoOrError(additionalInfo)
-        response     <- nrsService
-                          .submitToNrs(
-                            registration.base64EncodedFields.flatMap(_.nrsSubmissionHtml),
-                            eclReference,
-                            appConfig.eclAmendRegistrationNotableEvent
-                          )
-                          .map(_ => ())
+        response <- nrsService
+          .submitToNrs(
+            registration.base64EncodedFields.flatMap(_.nrsSubmissionHtml),
+            eclReference,
+            appConfig.eclAmendRegistrationNotableEvent
+          )
+          .map(_ => ())
       } yield response
     } else {
       EitherT[Future, NrsSubmissionError, Unit](Future.successful(Right(())))
@@ -147,4 +146,5 @@ class RegistrationSubmissionController @Inject() (
           )
       )
     }
+
 }

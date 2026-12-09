@@ -37,8 +37,7 @@ class KnownFactsQueueRepository @Inject() (
       itemFormat = KnownFactsWorkItem.format,
       workItemFields = WorkItemFields.default
     ) {
-  override def now(): Instant =
-    Instant.now()
+  override def now(): Instant = Instant.now()
 
   override val inProgressRetryAfter: Duration = config.knownFactsInProgressRetryAfter.toJava
 
