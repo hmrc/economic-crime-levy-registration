@@ -25,6 +25,7 @@ import uk.gov.hmrc.http.{HttpResponse, Retries, UpstreamErrorResponse}
 import scala.concurrent.{ExecutionContext, Future}
 
 trait BaseConnector extends Retries {
+
   def retryCondition: PartialFunction[Exception, Boolean] = {
     case e: UpstreamErrorResponse if UpstreamErrorResponse.Upstream5xxResponse.unapply(e).isDefined => true
   }
@@ -37,8 +38,7 @@ trait BaseConnector extends Retries {
         .map(result => Future.successful(result))
         .recoverTotal(error => Future.failed(JsResult.Exception(error)))
 
-    def error[A]: Future[A] =
-      Future.failed(UpstreamErrorResponse(response.body, response.status))
+    def error[A]: Future[A] = Future.failed(UpstreamErrorResponse(response.body, response.status))
   }
 
   implicit class RequestBuilderHelpers(requestBuilder: RequestBuilder) {
@@ -74,4 +74,5 @@ trait BaseConnector extends Retries {
         }
 
   }
+
 }

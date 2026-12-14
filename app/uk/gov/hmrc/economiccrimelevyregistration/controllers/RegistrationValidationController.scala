@@ -23,7 +23,11 @@ import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.economiccrimelevyregistration.controllers.actions.AuthorisedAction
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.DataValidationError
 import uk.gov.hmrc.economiccrimelevyregistration.models.{EclRegistrationModel, Registration, RegistrationAdditionalInfo}
-import uk.gov.hmrc.economiccrimelevyregistration.services.{RegistrationAdditionalInfoService, RegistrationService, RegistrationValidationService}
+import uk.gov.hmrc.economiccrimelevyregistration.services.{
+  RegistrationAdditionalInfoService,
+  RegistrationService,
+  RegistrationValidationService
+}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 import javax.inject.{Inject, Singleton}
@@ -37,24 +41,22 @@ class RegistrationValidationController @Inject() (
   registrationValidationService: RegistrationValidationService,
   registrationAdditionalInfoService: RegistrationAdditionalInfoService
 )(implicit ec: ExecutionContext)
-    extends BackendController(cc)
-    with Logging
-    with BaseController
-    with ErrorHandler {
+    extends BackendController(cc) with Logging with BaseController with ErrorHandler {
 
-  def checkForValidationErrors(id: String): Action[AnyContent] = authorise.async { _ =>
-    (for {
-      registration   <- registrationService.getRegistration(id).asResponseError
-      additionalInfo <- registrationAdditionalInfoService.get(registration.internalId).asResponseError
-    } yield (registration, additionalInfo)).foldF(
-      error => Future.successful(Status(error.code.statusCode)(Json.toJson(error))),
-      registrationAndInfo =>
-        resolveRegistrationValidationExecutionPath(registrationAndInfo._1, registrationAndInfo._2).fold(
-          error => Ok(Json.toJson(error.errorMessage)),
-          _ => Ok(Json.toJson(None))
-        )
-    )
-  }
+  def checkForValidationErrors(id: String): Action[AnyContent] =
+    authorise.async { _ =>
+      (for {
+        registration   <- registrationService.getRegistration(id).asResponseError
+        additionalInfo <- registrationAdditionalInfoService.get(registration.internalId).asResponseError
+      } yield (registration, additionalInfo)).foldF(
+        error => Future.successful(Status(error.code.statusCode)(Json.toJson(error))),
+        registrationAndInfo =>
+          resolveRegistrationValidationExecutionPath(registrationAndInfo._1, registrationAndInfo._2).fold(
+            error => Ok(Json.toJson(error.errorMessage)),
+            _ => Ok(Json.toJson(None))
+          )
+      )
+    }
 
   private def resolveRegistrationValidationExecutionPath(
     registration: Registration,
@@ -72,4 +74,5 @@ class RegistrationValidationController @Inject() (
         .map(_ => ())
     }
   }
+
 }

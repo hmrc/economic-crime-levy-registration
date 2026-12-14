@@ -18,7 +18,12 @@ package uk.gov.hmrc.economiccrimelevyregistration.services
 
 import play.api.Logging
 import uk.gov.hmrc.economiccrimelevyregistration.models.Registration
-import uk.gov.hmrc.economiccrimelevyregistration.models.audit.{EnrolmentResult, RegistrationResult, RegistrationSubmittedAuditEvent, RequestStatus}
+import uk.gov.hmrc.economiccrimelevyregistration.models.audit.{
+  EnrolmentResult,
+  RegistrationResult,
+  RegistrationSubmittedAuditEvent,
+  RequestStatus
+}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.audit.http.connector.{AuditConnector, AuditResult}
 

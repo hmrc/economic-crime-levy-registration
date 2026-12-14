@@ -36,7 +36,7 @@ trait Generators {
     } yield seq1.toSeq.zip(seq2).foldLeft("") {
       case (acc, (n, Some(v))) =>
         acc + n + v
-      case (acc, (n, _))       =>
+      case (acc, (n, _)) =>
         acc + n
     }
   }
@@ -46,14 +46,11 @@ trait Generators {
     genIntersperseString(numberGen, ",")
   }
 
-  def intsLargerThanMaxValue: Gen[BigInt] =
-    arbitrary[BigInt] suchThat (x => x > Int.MaxValue)
+  def intsLargerThanMaxValue: Gen[BigInt] = arbitrary[BigInt] suchThat (x => x > Int.MaxValue)
 
-  def intsSmallerThanMinValue: Gen[BigInt] =
-    arbitrary[BigInt] suchThat (x => x < Int.MinValue)
+  def intsSmallerThanMinValue: Gen[BigInt] = arbitrary[BigInt] suchThat (x => x < Int.MinValue)
 
-  def nonNumerics: Gen[String] =
-    alphaStr suchThat (_.size > 0)
+  def nonNumerics: Gen[String] = alphaStr suchThat (_.size > 0)
 
   def decimals: Gen[String] =
     arbitrary[BigDecimal]
@@ -61,14 +58,11 @@ trait Generators {
       .suchThat(!_.isValidInt)
       .map("%f".format(_))
 
-  def intsBelowValue(value: Int): Gen[Int] =
-    arbitrary[Int] suchThat (_ < value)
+  def intsBelowValue(value: Int): Gen[Int] = arbitrary[Int] suchThat (_ < value)
 
-  def intsAboveValue(value: Int): Gen[Int] =
-    arbitrary[Int] suchThat (_ > value)
+  def intsAboveValue(value: Int): Gen[Int] = arbitrary[Int] suchThat (_ > value)
 
-  def intsOutsideRange(min: Int, max: Int): Gen[Int] =
-    arbitrary[Int] suchThat (x => x < min || x > max)
+  def intsOutsideRange(min: Int, max: Int): Gen[Int] = arbitrary[Int] suchThat (x => x < min || x > max)
 
   def nonBooleans: Gen[String] =
     arbitrary[String]
@@ -76,8 +70,7 @@ trait Generators {
       .suchThat(_ != "true")
       .suchThat(_ != "false")
 
-  def nonEmptyString: Gen[String] =
-    arbitrary[String] suchThat (_.nonEmpty)
+  def nonEmptyString: Gen[String] = arbitrary[String] suchThat (_.nonEmpty)
 
   def stringsWithMaxLength(maxLength: Int): Gen[String] =
     for {
@@ -85,14 +78,14 @@ trait Generators {
       chars  <- listOfN(length, arbitrary[Char])
     } yield chars.mkString
 
-  def stringsLongerThan(minLength: Int): Gen[String] = for {
-    maxLength <- (minLength * 2).max(100)
-    length    <- Gen.chooseNum(minLength + 1, maxLength)
-    chars     <- listOfN(length, arbitrary[Char])
-  } yield chars.mkString
+  def stringsLongerThan(minLength: Int): Gen[String] =
+    for {
+      maxLength <- (minLength * 2).max(100)
+      length    <- Gen.chooseNum(minLength + 1, maxLength)
+      chars     <- listOfN(length, arbitrary[Char])
+    } yield chars.mkString
 
-  def stringsExceptSpecificValues(excluded: Seq[String]): Gen[String] =
-    nonEmptyString suchThat (!excluded.contains(_))
+  def stringsExceptSpecificValues(excluded: Seq[String]): Gen[String] = nonEmptyString suchThat (!excluded.contains(_))
 
   def oneOf[T](xs: Seq[Gen[T]]): Gen[T] =
     if (xs.isEmpty) {
@@ -104,11 +97,11 @@ trait Generators {
 
   def datesBetween(min: LocalDate, max: LocalDate): Gen[LocalDate] = {
 
-    def toMillis(date: LocalDate): Long =
-      date.atStartOfDay.atZone(ZoneOffset.UTC).toInstant.toEpochMilli
+    def toMillis(date: LocalDate): Long = date.atStartOfDay.atZone(ZoneOffset.UTC).toInstant.toEpochMilli
 
     Gen.choose(toMillis(min), toMillis(max)).map { millis =>
       Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate
     }
   }
+
 }

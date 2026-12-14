@@ -23,11 +23,11 @@ class RegistrationSubmissionISpec extends ISpecBase {
     "return 200 OK when the registration data for 'other' entity is valid" in {
       stubAuthorised()
 
-      val html                = "<html><head></head><body></body></html>"
+      val html = "<html><head></head><body></body></html>"
       val charityRegistration =
         LazyList.continually(Arbitrary.arbitrary[ValidCharityRegistration].sample).flatten.head
-      val validRegistration   = charityRegistration.copy(
-        registration = charityRegistration.registration.copy(
+      val validRegistration = charityRegistration.copy(registration =
+        charityRegistration.registration.copy(
           registrationType = Some(Initial),
           base64EncodedFields = Some(
             Base64EncodedFields(
@@ -73,11 +73,11 @@ class RegistrationSubmissionISpec extends ISpecBase {
     "return BAD_GATEWAY if call to DMS fails after three retries" in {
       stubAuthorised()
 
-      val html                = "<html><head></head><body></body></html>"
+      val html = "<html><head></head><body></body></html>"
       val charityRegistration =
         LazyList.continually(Arbitrary.arbitrary[ValidCharityRegistration].sample).flatten.head
-      val validRegistration   = charityRegistration.copy(
-        registration = charityRegistration.registration.copy(
+      val validRegistration = charityRegistration.copy(registration =
+        charityRegistration.registration.copy(
           base64EncodedFields = Some(Base64EncodedFields(None, Some(Base64.getEncoder.encodeToString(html.getBytes)))),
           registrationType = Some(Initial)
         )

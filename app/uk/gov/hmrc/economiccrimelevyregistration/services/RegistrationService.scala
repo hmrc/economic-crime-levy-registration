@@ -28,6 +28,7 @@ import scala.concurrent.{ExecutionContext, Future}
 class RegistrationService @Inject() (
   registrationRepository: RegistrationRepository
 ) {
+
   def upsertRegistration(
     registration: Registration
   )(implicit ec: ExecutionContext): EitherT[Future, RegistrationError, Unit] =
@@ -53,4 +54,5 @@ class RegistrationService @Inject() (
         Left(RegistrationError.InternalUnexpectedError(Some(e)))
       }
     }
+
 }

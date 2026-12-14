@@ -28,23 +28,28 @@ object RegistrationStatus {
   case object RegistrationNotCalled extends RegistrationStatus
 
   implicit val format: Format[RegistrationStatus] = new Format[RegistrationStatus] {
-    override def reads(json: JsValue): JsResult[RegistrationStatus] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "REGISTERED"              => JsSuccess(Registered)
-          case "REGISTRATION_FAILED"     => JsSuccess(RegistrationFailed)
-          case "REGISTRATION_NOT_CALLED" => JsSuccess(RegistrationNotCalled)
-          case s                         => JsError(s"$s is not a valid RegistrationStatus")
-        }
-      case e: JsError          => e
-    }
 
-    override def writes(o: RegistrationStatus): JsValue = o match {
-      case Registered            => JsString("REGISTERED")
-      case RegistrationFailed    => JsString("REGISTRATION_FAILED")
-      case RegistrationNotCalled => JsString("REGISTRATION_NOT_CALLED")
-    }
+    override def reads(json: JsValue): JsResult[RegistrationStatus] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "REGISTERED"              => JsSuccess(Registered)
+            case "REGISTRATION_FAILED"     => JsSuccess(RegistrationFailed)
+            case "REGISTRATION_NOT_CALLED" => JsSuccess(RegistrationNotCalled)
+            case s                         => JsError(s"$s is not a valid RegistrationStatus")
+          }
+        case e: JsError => e
+      }
+
+    override def writes(o: RegistrationStatus): JsValue =
+      o match {
+        case Registered            => JsString("REGISTERED")
+        case RegistrationFailed    => JsString("REGISTRATION_FAILED")
+        case RegistrationNotCalled => JsString("REGISTRATION_NOT_CALLED")
+      }
+
   }
+
 }
 
 final case class GrsRegistrationResult(
@@ -54,8 +59,10 @@ final case class GrsRegistrationResult(
 )
 
 object GrsRegistrationResult {
+
   implicit val format: OFormat[GrsRegistrationResult] =
     Json.format[GrsRegistrationResult]
+
 }
 
 final case class GrsRegistrationResultFailures(
@@ -64,6 +71,8 @@ final case class GrsRegistrationResultFailures(
 )
 
 object GrsRegistrationResultFailures {
+
   implicit val format: OFormat[GrsRegistrationResultFailures] =
     Json.format[GrsRegistrationResultFailures]
+
 }

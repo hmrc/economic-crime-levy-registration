@@ -6,6 +6,7 @@ import play.api.http.Status.{ACCEPTED, INTERNAL_SERVER_ERROR}
 import uk.gov.hmrc.economiccrimelevyregistration.base.WireMockHelper.*
 
 trait DmsStubs { self: WireMockStubs =>
+
   def stubDmsSuccess(): StubMapping =
     stub(
       post(urlEqualTo("/dms-submission/submit")),

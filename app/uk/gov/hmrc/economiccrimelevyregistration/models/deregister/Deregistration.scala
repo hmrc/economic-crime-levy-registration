@@ -36,12 +36,14 @@ case class Deregistration(
 object Deregistration {
   implicit val format: OFormat[Deregistration] = Json.format[Deregistration]
 
-  def empty(internalId: String): Deregistration = Deregistration(
-    internalId = internalId,
-    eclReference = None,
-    reason = None,
-    date = None,
-    contactDetails = ContactDetails(None, None, None, None),
-    DeRegistration
-  )
+  def empty(internalId: String): Deregistration =
+    Deregistration(
+      internalId = internalId,
+      eclReference = None,
+      reason = None,
+      date = None,
+      contactDetails = ContactDetails(None, None, None, None),
+      DeRegistration
+    )
+
 }

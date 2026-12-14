@@ -22,7 +22,10 @@ import org.scalacheck.{Arbitrary, Gen}
 import uk.gov.hmrc.economiccrimelevyregistration.*
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
-import uk.gov.hmrc.economiccrimelevyregistration.models.AmlSupervisorType.{FinancialConductAuthority, GamblingCommission}
+import uk.gov.hmrc.economiccrimelevyregistration.models.AmlSupervisorType.{
+  FinancialConductAuthority,
+  GamblingCommission
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.EntityType.Charity
 import uk.gov.hmrc.economiccrimelevyregistration.models.RegistrationType.{Amendment, Initial}
 import uk.gov.hmrc.economiccrimelevyregistration.models.*
@@ -47,7 +50,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         validIncorporatedEntityRegistration: ValidIncorporatedEntityRegistration,
         registrationAdditionalInfo: RegistrationAdditionalInfo
       ) =>
-        val expectedEclSubscription        = validIncorporatedEntityRegistration.expectedEclSubscription
+        val expectedEclSubscription = validIncorporatedEntityRegistration.expectedEclSubscription
         val updatedExpectedEclSubscription = expectedEclSubscription.copy(subscription =
           expectedEclSubscription.subscription.copy(legalEntityDetails =
             expectedEclSubscription.subscription.legalEntityDetails
@@ -79,7 +82,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         validSoleTraderRegistration: ValidSoleTraderRegistration,
         registrationAdditionalInfo: RegistrationAdditionalInfo
       ) =>
-        val expectedEclSubscription        = validSoleTraderRegistration.expectedEclSubscription
+        val expectedEclSubscription = validSoleTraderRegistration.expectedEclSubscription
         val updatedExpectedEclSubscription = expectedEclSubscription.copy(subscription =
           expectedEclSubscription.subscription.copy(legalEntityDetails =
             expectedEclSubscription.subscription.legalEntityDetails
@@ -109,7 +112,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         validLimitedPartnershipRegistration: ValidLimitedPartnershipRegistration,
         registrationAdditionalInfo: RegistrationAdditionalInfo
       ) =>
-        val expectedEclSubscription        = validLimitedPartnershipRegistration.expectedEclSubscription
+        val expectedEclSubscription = validLimitedPartnershipRegistration.expectedEclSubscription
         val updatedExpectedEclSubscription = expectedEclSubscription.copy(subscription =
           expectedEclSubscription.subscription.copy(legalEntityDetails =
             expectedEclSubscription.subscription.legalEntityDetails
@@ -140,7 +143,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         validScottishOrGeneralPartnershipRegistration: ValidScottishOrGeneralPartnershipRegistration,
         registrationAdditionalInfo: RegistrationAdditionalInfo
       ) =>
-        val expectedEclSubscription        = validScottishOrGeneralPartnershipRegistration.expectedEclSubscription
+        val expectedEclSubscription = validScottishOrGeneralPartnershipRegistration.expectedEclSubscription
         val updatedExpectedEclSubscription = expectedEclSubscription.copy(subscription =
           expectedEclSubscription.subscription.copy(legalEntityDetails =
             expectedEclSubscription.subscription.legalEntityDetails
@@ -195,7 +198,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         liableForPreviousYears = None,
         lastUpdated = None
       )
-      val result         = await(service.validateRegistration(EclRegistrationModel(registration, Some(additionalInfo))).value)
+      val result = await(service.validateRegistration(EclRegistrationModel(registration, Some(additionalInfo))).value)
 
       result shouldBe Left(DataValidationError.DataMissing("Entity type missing"))
     }
@@ -214,7 +217,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         liableForPreviousYears = None,
         lastUpdated = None
       )
-      val result         = await(service.validateRegistration(EclRegistrationModel(registration, Some(additionalInfo))).value)
+      val result = await(service.validateRegistration(EclRegistrationModel(registration, Some(additionalInfo))).value)
 
       result shouldBe Left(DataValidationError.DataInvalid("Wrong registrationType is passed"))
     }
@@ -319,7 +322,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
         validRegistration: ValidIncorporatedEntityRegistration,
         registrationAdditionalInfo: RegistrationAdditionalInfo
       ) =>
-        val validContacts       = validRegistration.registration.contacts
+        val validContacts = validRegistration.registration.contacts
         val invalidRegistration = validRegistration.registration.copy(contacts =
           validContacts.copy(secondContact = Some(true), secondContactDetails = ContactDetails(None, None, None, None))
         )
@@ -367,7 +370,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
           .copy(amlSupervisor = Some(AmlSupervisor(gcOrFca, None)))
 
         val validAdditionalInfo = registrationAdditionalInfo.copy(registeringForCurrentYear = Some(true))
-        val result              = await(
+        val result = await(
           service
             .validateSubscription(EclRegistrationModel(invalidRegistration, Some(validAdditionalInfo)))
             .value
@@ -500,7 +503,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
             carriedOutAmlRegulatedActivityInCurrentFy = Some(true)
           )
         val validAdditionalInfo = additionalInfo.copy(registeringForCurrentYear = Some(true))
-        val result              =
+        val result =
           await(
             service.validateRegistration(EclRegistrationModel(invalidRegistration, Some(validAdditionalInfo))).value
           )
@@ -521,12 +524,12 @@ class RegistrationValidationServiceSpec extends SpecBase {
 
     "return errors if the registration for a charity is invalid" in forAll {
       (validCharityRegistration: ValidCharityRegistration, additionalInfo: RegistrationAdditionalInfo) =>
-        val otherEntityJourneyData     = validCharityRegistration.registration.otherEntityJourneyData.copy(
+        val otherEntityJourneyData = validCharityRegistration.registration.otherEntityJourneyData.copy(
           charityRegistrationNumber = None,
           companyRegistrationNumber = None
         )
-        val invalidCharityRegistration = validCharityRegistration.registration.copy(
-          optOtherEntityJourneyData = Some(otherEntityJourneyData)
+        val invalidCharityRegistration = validCharityRegistration.registration.copy(optOtherEntityJourneyData =
+          Some(otherEntityJourneyData)
         )
 
         val result = await(
@@ -540,14 +543,15 @@ class RegistrationValidationServiceSpec extends SpecBase {
       (
         unincorporatedAssociationRegistration: ValidUnincorporatedAssociationRegistration
       ) =>
-        val otherEntityJourneyData                       = unincorporatedAssociationRegistration.registration.otherEntityJourneyData.copy(
+        val otherEntityJourneyData = unincorporatedAssociationRegistration.registration.otherEntityJourneyData.copy(
           isCtUtrPresent = None,
           ctUtr = None
         )
-        val invalidUnincorporatedAssociationRegistration = unincorporatedAssociationRegistration.registration.copy(
-          optOtherEntityJourneyData = Some(otherEntityJourneyData)
-        )
-        val result                                       =
+        val invalidUnincorporatedAssociationRegistration =
+          unincorporatedAssociationRegistration.registration.copy(optOtherEntityJourneyData =
+            Some(otherEntityJourneyData)
+          )
+        val result =
           await(service.validateRegistration(EclRegistrationModel(invalidUnincorporatedAssociationRegistration)).value)
 
         result shouldBe Left(
@@ -559,13 +563,14 @@ class RegistrationValidationServiceSpec extends SpecBase {
       (
         unincorporatedAssociationRegistration: ValidUnincorporatedAssociationRegistration
       ) =>
-        val otherEntityJourneyData                       = unincorporatedAssociationRegistration.registration.otherEntityJourneyData.copy(
+        val otherEntityJourneyData = unincorporatedAssociationRegistration.registration.otherEntityJourneyData.copy(
           isCtUtrPresent = Some(true),
           ctUtr = None
         )
-        val invalidUnincorporatedAssociationRegistration = unincorporatedAssociationRegistration.registration.copy(
-          optOtherEntityJourneyData = Some(otherEntityJourneyData)
-        )
+        val invalidUnincorporatedAssociationRegistration =
+          unincorporatedAssociationRegistration.registration.copy(optOtherEntityJourneyData =
+            Some(otherEntityJourneyData)
+          )
 
         val result =
           await(service.validateRegistration(EclRegistrationModel(invalidUnincorporatedAssociationRegistration)).value)
@@ -582,8 +587,8 @@ class RegistrationValidationServiceSpec extends SpecBase {
           isCtUtrPresent = Some(true),
           companyRegistrationNumber = Some(crn)
         )
-        val validRegistration      = unincorporatedAssociationRegistration.registration.copy(
-          optOtherEntityJourneyData = Some(otherEntityJourneyData)
+        val validRegistration = unincorporatedAssociationRegistration.registration.copy(optOtherEntityJourneyData =
+          Some(otherEntityJourneyData)
         )
 
         val result = await(service.validateRegistration(EclRegistrationModel(validRegistration)).value)
@@ -593,11 +598,11 @@ class RegistrationValidationServiceSpec extends SpecBase {
 
     "return errors if the registration for a Trust is invalid when CT-UTR is not present" in {
       (trustRegistration: ValidTrustRegistration) =>
-        val otherEntityJourneyData   = trustRegistration.registration.otherEntityJourneyData.copy(
-          ctUtr = None
+        val otherEntityJourneyData = trustRegistration.registration.otherEntityJourneyData.copy(ctUtr =
+          None
         )
-        val invalidTrustRegistration = trustRegistration.registration.copy(
-          optOtherEntityJourneyData = Some(otherEntityJourneyData)
+        val invalidTrustRegistration = trustRegistration.registration.copy(optOtherEntityJourneyData =
+          Some(otherEntityJourneyData)
         )
 
         val result = await(service.validateRegistration(EclRegistrationModel(invalidTrustRegistration)).value)
@@ -632,16 +637,17 @@ class RegistrationValidationServiceSpec extends SpecBase {
         utrType: UtrType,
         additionalInfo: RegistrationAdditionalInfo
       ) =>
-        val otherEntityJourneyData     = validNonUkEstablishmentRegistration.registration.otherEntityJourneyData.copy(
+        val otherEntityJourneyData = validNonUkEstablishmentRegistration.registration.otherEntityJourneyData.copy(
           companyRegistrationNumber = None,
           isUkCrnPresent = Some(true),
           utrType = Some(utrType),
           ctUtr = None,
           saUtr = None
         )
-        val invalidCharityRegistration = validNonUkEstablishmentRegistration.registration.copy(
-          optOtherEntityJourneyData = Some(otherEntityJourneyData)
-        )
+        val invalidCharityRegistration =
+          validNonUkEstablishmentRegistration.registration.copy(optOtherEntityJourneyData =
+            Some(otherEntityJourneyData)
+          )
 
         val result = await(
           service.validateRegistration(EclRegistrationModel(invalidCharityRegistration, Some(additionalInfo))).value
@@ -658,7 +664,7 @@ class RegistrationValidationServiceSpec extends SpecBase {
           validRegistration.registration
             .copy(registrationType = Some(Amendment), amendReason = None)
 
-        val result  =
+        val result =
           await(service.validateRegistration(EclRegistrationModel(invalidRegistration, Some(additionalInfo))).value)
         val message = "Reason for amendment"
 

@@ -21,8 +21,7 @@ object WireMockHelper {
   def stub(method: MappingBuilder, response: ResponseDefinitionBuilder): StubMapping =
     stubFor(method.willReturn(response))
 
-  def stubGet(uri: String, responseBody: String): StubMapping =
-    stub(get(urlEqualTo(uri)), okJson(responseBody))
+  def stubGet(uri: String, responseBody: String): StubMapping = stub(get(urlEqualTo(uri)), okJson(responseBody))
 
   def stubPost(
     url: String,

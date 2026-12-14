@@ -19,6 +19,7 @@ package uk.gov.hmrc.economiccrimelevyregistration.models.errors
 import play.api.libs.json.{JsResultException, Json}
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
+
 class ErrorCodeSpec extends SpecBase {
 
   "errorCodeReads" should {
@@ -28,7 +29,7 @@ class ErrorCodeSpec extends SpecBase {
     }
 
     "return error when trying to deserialize unknown error code" in forAll { (errorCode: ErrorCode) =>
-      val json  = Json.toJson("Unknown")
+      val json = Json.toJson("Unknown")
       val error = intercept[JsResultException] {
         json.as[ErrorCode] shouldBe errorCode
       }

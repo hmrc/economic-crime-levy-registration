@@ -23,9 +23,12 @@ import play.api.libs.json.Json
 import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
 import uk.gov.hmrc.economiccrimelevyregistration.models.CustomHeaderNames
 import uk.gov.hmrc.economiccrimelevyregistration.models.nrs.{NrsSubmission, NrsSubmissionResponse}
-import uk.gov.hmrc.http.client.HttpClientV2
-import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
-import play.api.libs.ws.WSBodyWritables.writeableOf_JsValue
+import play.api.Logging
+import play.api.http.Status.*
+import play.api.libs.ws.JsonBodyWritables.given
+import uk.gov.hmrc.http.client.{HttpClientV2, given}
+import uk.gov.hmrc.http.{BadGatewayException, GatewayTimeoutException, HeaderCarrier, HttpResponse, StringContextOps}
+import uk.gov.hmrc.economiccrimelevyregistration.connectors.Result
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
@@ -36,20 +39,18 @@ class NrsConnector @Inject() (
   httpClient: HttpClientV2,
   override val configuration: Config,
   override val actorSystem: ActorSystem
-)(implicit
-  ec: ExecutionContext
-) extends BaseConnector {
+)(implicit ec: ExecutionContext)
+    extends BaseConnector with Logging {
 
   private val nrsSubmissionUrl: String = s"${appConfig.nrsBaseUrl}/submission"
 
-  private def nrsHeaders: Seq[(String, String)] = Seq(
-    (HeaderNames.CONTENT_TYPE, MimeTypes.JSON),
-    (CustomHeaderNames.xApiKey, appConfig.nrsApiKey)
-  )
+  private def nrsHeaders: Seq[(String, String)] =
+    Seq(
+      (HeaderNames.CONTENT_TYPE, MimeTypes.JSON),
+      (CustomHeaderNames.xApiKey, appConfig.nrsApiKey)
+    )
 
-  def submitToNrs(nrsSubmission: NrsSubmission)(implicit
-    hc: HeaderCarrier
-  ): Future[NrsSubmissionResponse] =
+  def submitToNrs(nrsSubmission: NrsSubmission)(implicit hc: HeaderCarrier): Future[NrsSubmissionResponse] =
     retryFor[NrsSubmissionResponse]("NRS submission")(retryCondition) {
       httpClient
         .post(url"$nrsSubmissionUrl")
@@ -57,4 +58,5 @@ class NrsConnector @Inject() (
         .setHeader(nrsHeaders: _*)
         .executeAndDeserialise[NrsSubmissionResponse]
     }
+
 }

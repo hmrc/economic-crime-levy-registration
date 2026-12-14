@@ -27,35 +27,43 @@ object RegistrationType {
   private val deRegistration = "DeRegistration"
   private val initial        = "Initial"
 
-  case object Initial extends RegistrationType(initial)
-  case object Amendment extends RegistrationType(amendment)
+  case object Initial        extends RegistrationType(initial)
+  case object Amendment      extends RegistrationType(amendment)
   case object DeRegistration extends RegistrationType(deRegistration)
 
   lazy val values: Set[RegistrationType] = Set(Initial, Amendment, DeRegistration)
 
   implicit val format: Format[RegistrationType] = new Format[RegistrationType] {
-    override def reads(json: JsValue): JsResult[RegistrationType] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "Amendment"      => JsSuccess(Amendment)
-          case "DeRegistration" => JsSuccess(DeRegistration)
-          case "Initial"        => JsSuccess(Initial)
-        }
-      case e: JsError          => e
-    }
 
-    override def writes(o: RegistrationType): JsValue = o match {
-      case Amendment      => JsString(amendment)
-      case DeRegistration => JsString(deRegistration)
-      case Initial        => JsString(initial)
-    }
+    override def reads(json: JsValue): JsResult[RegistrationType] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "Amendment"      => JsSuccess(Amendment)
+            case "DeRegistration" => JsSuccess(DeRegistration)
+            case "Initial"        => JsSuccess(Initial)
+          }
+        case e: JsError => e
+      }
+
+    override def writes(o: RegistrationType): JsValue =
+      o match {
+        case Amendment      => JsString(amendment)
+        case DeRegistration => JsString(deRegistration)
+        case Initial        => JsString(initial)
+      }
+
   }
 
   implicit val jsLiteral: JavascriptLiteral[RegistrationType] = new JavascriptLiteral[RegistrationType] {
-    override def to(value: RegistrationType): String = value match {
-      case Amendment      => amendment
-      case DeRegistration => deRegistration
-      case Initial        => initial
-    }
+
+    override def to(value: RegistrationType): String =
+      value match {
+        case Amendment      => amendment
+        case DeRegistration => deRegistration
+        case Initial        => initial
+      }
+
   }
+
 }

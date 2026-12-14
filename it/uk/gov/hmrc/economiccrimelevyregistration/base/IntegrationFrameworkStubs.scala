@@ -5,7 +5,12 @@ import com.github.tomakehurst.wiremock.stubbing.StubMapping
 import play.api.http.Status.{INTERNAL_SERVER_ERROR, OK}
 import play.api.libs.json.Json
 import uk.gov.hmrc.economiccrimelevyregistration.base.WireMockHelper.*
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, EclSubscription, GetSubscriptionResponse, HipGetSubscriptionResponse}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  EclSubscription,
+  GetSubscriptionResponse,
+  HipGetSubscriptionResponse
+}
 
 trait IntegrationFrameworkStubs { self: WireMockStubs =>
 
@@ -83,4 +88,5 @@ trait IntegrationFrameworkStubs { self: WireMockStubs =>
         .withStatus(INTERNAL_SERVER_ERROR)
         .withBody("")
     )
+
 }

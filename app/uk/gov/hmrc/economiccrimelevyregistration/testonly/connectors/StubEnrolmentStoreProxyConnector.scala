@@ -25,7 +25,9 @@ import javax.inject.Inject
 import scala.concurrent.Future
 
 class StubEnrolmentStoreProxyConnector @Inject() extends EnrolmentStoreProxyConnector {
+
   override def upsertKnownFacts(upsertKnownFactsRequest: UpsertKnownFactsRequest, eclReference: String)(implicit
     hc: HeaderCarrier
-  ): Future[Unit] = Future.successful((HttpResponse(Status.NO_CONTENT, "", Map.empty)))
+  ): Future[Unit] = Future.successful(HttpResponse(Status.NO_CONTENT, "", Map.empty))
+
 }

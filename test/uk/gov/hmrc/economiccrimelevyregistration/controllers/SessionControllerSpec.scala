@@ -62,7 +62,7 @@ class SessionControllerSpec extends SpecBase {
           fakeRequestWithJsonBody(Json.toJson(sessionData))
         )
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError(s"Unable to find record with id: ${sessionData.internalId}")
       )
@@ -89,7 +89,7 @@ class SessionControllerSpec extends SpecBase {
       val result: Future[Result] =
         controller.get(sessionData.internalId)(fakeRequest)
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(sessionData)
     }
 
@@ -100,7 +100,7 @@ class SessionControllerSpec extends SpecBase {
       val result: Future[Result] =
         controller.get(sessionData.internalId)(fakeRequest)
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError(s"Unable to find record with id: ${sessionData.internalId}")
       )
@@ -139,7 +139,7 @@ class SessionControllerSpec extends SpecBase {
       val result: Future[Result] =
         controller.delete(validSessionData.internalId)(fakeRequest)
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError(s"Unable to find record with id: ${validSessionData.internalId}")
       )

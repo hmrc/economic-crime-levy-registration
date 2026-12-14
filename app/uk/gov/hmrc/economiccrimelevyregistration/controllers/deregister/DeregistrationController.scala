@@ -33,28 +33,29 @@ class DeregistrationController @Inject() (
   deregistrationService: DeregistrationService,
   authorise: AuthorisedAction
 )(implicit ec: ExecutionContext)
-    extends BackendController(cc)
-    with BaseController
-    with ErrorHandler {
+    extends BackendController(cc) with BaseController with ErrorHandler {
 
-  def upsertDeregistration: Action[JsValue] = authorise(parse.json).async { implicit request =>
-    withJsonBody[Deregistration] { deregistration =>
+  def upsertDeregistration: Action[JsValue] =
+    authorise(parse.json).async { implicit request =>
+      withJsonBody[Deregistration] { deregistration =>
+        (for {
+          _ <- deregistrationService.upsertDeregistration(deregistration).asResponseError
+        } yield ()).convertToResult(NO_CONTENT)
+      }
+    }
+
+  def getDeregistration(id: String): Action[AnyContent] =
+    authorise.async { _ =>
       (for {
-        _ <- deregistrationService.upsertDeregistration(deregistration).asResponseError
+        deregistration <- deregistrationService.getDeregistration(id).asResponseError
+      } yield deregistration).convertToResult(OK)
+    }
+
+  def deleteDeregistration(id: String): Action[AnyContent] =
+    authorise.async { _ =>
+      (for {
+        _ <- deregistrationService.deleteDeregistration(id).asResponseError
       } yield ()).convertToResult(NO_CONTENT)
     }
-  }
-
-  def getDeregistration(id: String): Action[AnyContent] = authorise.async { _ =>
-    (for {
-      deregistration <- deregistrationService.getDeregistration(id).asResponseError
-    } yield deregistration).convertToResult(OK)
-  }
-
-  def deleteDeregistration(id: String): Action[AnyContent] = authorise.async { _ =>
-    (for {
-      _ <- deregistrationService.deleteDeregistration(id).asResponseError
-    } yield ()).convertToResult(NO_CONTENT)
-  }
 
 }

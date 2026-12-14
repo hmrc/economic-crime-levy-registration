@@ -33,17 +33,14 @@ import uk.gov.hmrc.play.bootstrap.backend.http.ErrorResponse
 import scala.concurrent.{ExecutionContext, Future}
 
 trait AuthorisedAction
-    extends ActionBuilder[AuthorisedRequest, AnyContent]
-    with BackendHeaderCarrierProvider
+    extends ActionBuilder[AuthorisedRequest, AnyContent] with BackendHeaderCarrierProvider
     with ActionFunction[Request, AuthorisedRequest]
 
 class BaseAuthorisedAction @Inject() (
   override val authConnector: AuthConnector,
   val parser: BodyParsers.Default
 )(implicit val executionContext: ExecutionContext)
-    extends AuthorisedAction
-    with BackendHeaderCarrierProvider
-    with AuthorisedFunctions {
+    extends AuthorisedAction with BackendHeaderCarrierProvider with AuthorisedFunctions {
 
   override def invokeBlock[A](request: Request[A], block: AuthorisedRequest[A] => Future[Result]): Future[Result] =
     authorised().retrieve(

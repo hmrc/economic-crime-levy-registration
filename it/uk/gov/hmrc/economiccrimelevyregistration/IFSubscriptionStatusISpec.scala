@@ -47,7 +47,7 @@ class IFSubscriptionStatusISpec extends ISpecBase {
       lazy val result =
         callRoute(FakeRequest(routes.SubscriptionController.getSubscriptionStatus("SAFE", testBusinessPartnerId)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(eclSubscriptionStatus)
 
       verify(
@@ -60,8 +60,8 @@ class IFSubscriptionStatusISpec extends ISpecBase {
     "return 200 OK with a not subscribed ECL subscription status" in {
       stubAuthorised()
 
-      val eclSubscriptionStatus = EclSubscriptionStatus(
-        subscriptionStatus = NotSubscribed
+      val eclSubscriptionStatus = EclSubscriptionStatus(subscriptionStatus =
+        NotSubscribed
       )
 
       stubGetUnsubscribedEclSubscriptionStatus()
@@ -69,7 +69,7 @@ class IFSubscriptionStatusISpec extends ISpecBase {
       lazy val result =
         callRoute(FakeRequest(routes.SubscriptionController.getSubscriptionStatus("SAFE", testBusinessPartnerId)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(eclSubscriptionStatus)
 
       verify(
@@ -80,7 +80,7 @@ class IFSubscriptionStatusISpec extends ISpecBase {
     }
   }
 
-  s"GET ${routes.SubscriptionController.getSubscription(":eclReference").url}"             should {
+  s"GET ${routes.SubscriptionController.getSubscription(":eclReference").url}" should {
     "return 200 OK with a subscription for provided eclReference" in {
       stubAuthorised()
 
@@ -92,7 +92,7 @@ class IFSubscriptionStatusISpec extends ISpecBase {
       val result =
         callRoute(FakeRequest(routes.SubscriptionController.getSubscription(testEclRegistrationReference)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(response)
 
       verify(

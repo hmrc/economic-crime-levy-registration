@@ -29,7 +29,7 @@ import uk.gov.hmrc.economiccrimelevyregistration.models.errors.ResponseError
 
 class RegistrationISpec extends ISpecBase {
 
-  s"PUT ${routes.RegistrationController.upsertRegistration.url}"           should {
+  s"PUT ${routes.RegistrationController.upsertRegistration.url}" should {
     "create or update a registration and return 200 OK with the registration" in {
       stubAuthorised()
 
@@ -43,13 +43,13 @@ class RegistrationISpec extends ISpecBase {
       lazy val getResult =
         callRoute(FakeRequest(routes.RegistrationController.getRegistration(registration.internalId)))
 
-      status(putResult)        shouldBe OK
-      status(getResult)        shouldBe OK
+      status(putResult) shouldBe OK
+      status(getResult) shouldBe OK
       contentAsJson(getResult) shouldBe Json.toJson(registration.copy(lastUpdated = Some(now)))
     }
   }
 
-  s"GET ${routes.RegistrationController.getRegistration(":id").url}"       should {
+  s"GET ${routes.RegistrationController.getRegistration(":id").url}" should {
     "return 200 OK with a registration that is already in the database" in {
       stubAuthorised()
 
@@ -63,20 +63,20 @@ class RegistrationISpec extends ISpecBase {
       lazy val result =
         callRoute(FakeRequest(routes.RegistrationController.getRegistration(registration.internalId)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(registration.copy(lastUpdated = Some(now)))
     }
 
     "return 404 NOT_FOUND when trying to get a registration that doesn't exist" in {
       stubAuthorised()
 
-      val registration      =
+      val registration =
         LazyList.continually(Arbitrary.arbitrary[Registration].sample).flatten.head
       val validRegistration = registration.copy(internalId = "internalId")
 
       val result = callRoute(FakeRequest(routes.RegistrationController.getRegistration(validRegistration.internalId)))
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError(s"Unable to find record with id: ${validRegistration.internalId}")
       )
@@ -104,8 +104,8 @@ class RegistrationISpec extends ISpecBase {
         callRoute(FakeRequest(routes.RegistrationController.getRegistration(registration.internalId)))
 
       status(getResultBeforeDelete) shouldBe OK
-      status(deleteResult)          shouldBe OK
-      status(getResultAfterDelete)  shouldBe NOT_FOUND
+      status(deleteResult) shouldBe OK
+      status(getResultAfterDelete) shouldBe NOT_FOUND
     }
   }
 

@@ -38,20 +38,20 @@ class DeregistrationSubmissionController @Inject() (
   authorise: AuthorisedAction,
   dmsService: DmsService
 )(implicit ec: ExecutionContext)
-    extends BackendController(cc)
-    with BaseController
-    with ErrorHandler {
-  def submitDeregistration(id: String): Action[AnyContent] = authorise.async { implicit request =>
-    implicit val hc: HeaderCarrier = CorrelationIdHelper.headerCarrierWithCorrelationId(request)
+    extends BackendController(cc) with BaseController with ErrorHandler {
 
-    (for {
-      deregistration <- deregistrationService.getDeregistration(id).asResponseError
-      now             = Instant.now().truncatedTo(ChronoUnit.SECONDS)
-      _              <- dmsService
-                          .submitToDms(deregistration.dmsSubmissionHtml, now, DeRegistration)
-                          .asResponseError
-      _               = deregistrationService.sendDeregistrationRequestedAuditEvent(deregistration)
-    } yield ()).convertToResult(OK)
-  }
+  def submitDeregistration(id: String): Action[AnyContent] =
+    authorise.async { implicit request =>
+      implicit val hc: HeaderCarrier = CorrelationIdHelper.headerCarrierWithCorrelationId(request)
+
+      (for {
+        deregistration <- deregistrationService.getDeregistration(id).asResponseError
+        now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        _ <- dmsService
+          .submitToDms(deregistration.dmsSubmissionHtml, now, DeRegistration)
+          .asResponseError
+        _ = deregistrationService.sendDeregistrationRequestedAuditEvent(deregistration)
+      } yield ()).convertToResult(OK)
+    }
 
 }

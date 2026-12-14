@@ -17,7 +17,15 @@
 package uk.gov.hmrc.economiccrimelevyregistration.controllers
 
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
-import uk.gov.hmrc.economiccrimelevyregistration.models.errors.{DataValidationError, DmsSubmissionError, KnownFactsError, NrsSubmissionError, RegistrationError, ResponseError, SubscriptionSubmissionError}
+import uk.gov.hmrc.economiccrimelevyregistration.models.errors.{
+  DataValidationError,
+  DmsSubmissionError,
+  KnownFactsError,
+  NrsSubmissionError,
+  RegistrationError,
+  ResponseError,
+  SubscriptionSubmissionError
+}
 
 class ErrorHandlerSpec extends SpecBase with ErrorHandler {
 

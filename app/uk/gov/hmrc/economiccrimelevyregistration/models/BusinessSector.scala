@@ -44,25 +44,28 @@ object BusinessSector {
   case object TrustOrCompanyServiceProvider extends BusinessSector
 
   implicit val format: Format[BusinessSector] = new Format[BusinessSector] {
-    override def reads(json: JsValue): JsResult[BusinessSector] = json.validate[String] match {
-      case JsSuccess(value, _) =>
-        value match {
-          case "Auditor"                       => JsSuccess(Auditor)
-          case "CreditInstitution"             => JsSuccess(CreditInstitution)
-          case "CryptoAssetExchangeProvider"   => JsSuccess(CryptoAssetExchangeProvider)
-          case "EstateAgentOrLettingAgent"     => JsSuccess(EstateAgentOrLettingAgent)
-          case "ExternalAccountant"            => JsSuccess(ExternalAccountant)
-          case "FinancialInstitution"          => JsSuccess(FinancialInstitution)
-          case "HighValueDealer"               => JsSuccess(HighValueDealer)
-          case "IndependentLegalProfessional"  => JsSuccess(IndependentLegalProfessional)
-          case "InsolvencyPractitioner"        => JsSuccess(InsolvencyPractitioner)
-          case "TaxAdviser"                    => JsSuccess(TaxAdviser)
-          case "TrustOrCompanyServiceProvider" => JsSuccess(TrustOrCompanyServiceProvider)
-          case s                               => JsError(s"$s is not a valid BusinessSector")
-        }
-      case e: JsError          => e
-    }
+
+    override def reads(json: JsValue): JsResult[BusinessSector] =
+      json.validate[String] match {
+        case JsSuccess(value, _) =>
+          value match {
+            case "Auditor"                       => JsSuccess(Auditor)
+            case "CreditInstitution"             => JsSuccess(CreditInstitution)
+            case "CryptoAssetExchangeProvider"   => JsSuccess(CryptoAssetExchangeProvider)
+            case "EstateAgentOrLettingAgent"     => JsSuccess(EstateAgentOrLettingAgent)
+            case "ExternalAccountant"            => JsSuccess(ExternalAccountant)
+            case "FinancialInstitution"          => JsSuccess(FinancialInstitution)
+            case "HighValueDealer"               => JsSuccess(HighValueDealer)
+            case "IndependentLegalProfessional"  => JsSuccess(IndependentLegalProfessional)
+            case "InsolvencyPractitioner"        => JsSuccess(InsolvencyPractitioner)
+            case "TaxAdviser"                    => JsSuccess(TaxAdviser)
+            case "TrustOrCompanyServiceProvider" => JsSuccess(TrustOrCompanyServiceProvider)
+            case s                               => JsError(s"$s is not a valid BusinessSector")
+          }
+        case e: JsError => e
+      }
 
     override def writes(o: BusinessSector): JsValue = JsString(o.toString)
   }
+
 }

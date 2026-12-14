@@ -16,12 +16,8 @@ import java.time.{Clock, Instant, ZoneId}
 import scala.concurrent.ExecutionContext.Implicits.global
 
 class SessionRepositorySpec
-    extends AnyWordSpec
-    with Matchers
-    with DefaultPlayMongoRepositorySupport[SessionData]
-    with ScalaFutures
-    with IntegrationPatience
-    with OptionValues {
+    extends AnyWordSpec with Matchers with DefaultPlayMongoRepositorySupport[SessionData] with ScalaFutures
+    with IntegrationPatience with OptionValues {
 
   private val now              = Instant.now.truncatedTo(ChronoUnit.MILLIS)
   private val stubClock: Clock = Clock.fixed(now, ZoneId.systemDefault)
@@ -49,7 +45,7 @@ class SessionRepositorySpec
       val setResult: Unit = repository.upsert(session).futureValue
       val updatedRecord   = find(Filters.equal("internalId", session.internalId)).futureValue.headOption.value
 
-      setResult     shouldEqual ()
+      setResult shouldEqual ()
       updatedRecord shouldEqual expectedResult
     }
 
@@ -61,7 +57,7 @@ class SessionRepositorySpec
       val setResult: Unit = repository.upsert(session).futureValue
       val updatedRecord   = find(Filters.equal("internalId", session.internalId)).futureValue.headOption.value
 
-      setResult     shouldEqual ()
+      setResult shouldEqual ()
       updatedRecord shouldEqual expectedResult
     }
   }
@@ -87,7 +83,7 @@ class SessionRepositorySpec
 
       val result: Unit = repository.deleteRecord(session.internalId).futureValue
 
-      result                                    shouldEqual ()
+      result shouldEqual ()
       repository.get(session.internalId).futureValue should not be defined
     }
 

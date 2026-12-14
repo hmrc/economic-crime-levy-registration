@@ -37,31 +37,35 @@ object EclSubscriptionStatus {
   case class Subscribed(eclRegistrationReference: String) extends SubscriptionStatus
 
   implicit val subscriptionStatusFormat: Format[SubscriptionStatus] = new Format[SubscriptionStatus] {
-    override def reads(json: JsValue): JsResult[SubscriptionStatus] = json match {
-      case JsString(value) =>
-        value match {
-          case "NotSubscribed" => JsSuccess(NotSubscribed)
-          case s               => JsError(s"$s $notValidStatus")
-        }
-      case json            =>
-        (json \ status, json \ eclRegReference) match {
-          case (JsDefined(status), JsDefined(eclRegistrationReference)) =>
-            (status.as[String], eclRegistrationReference.as[String]) match {
-              case ("Subscribed", eclRegistrationReference)   => JsSuccess(Subscribed(eclRegistrationReference))
-              case ("DeRegistered", eclRegistrationReference) => JsSuccess(DeRegistered(eclRegistrationReference))
-              case (s, _)                                     => JsError(s"$s $notValidStatus")
-            }
-          case _                                                        => JsError(s"$json $notValidStatus")
-        }
-    }
 
-    override def writes(o: SubscriptionStatus): JsValue = o match {
-      case DeRegistered(eclRegistrationReference) =>
-        Json.obj(status -> deRegistered, eclRegReference -> eclRegistrationReference)
-      case Subscribed(eclRegistrationReference)   =>
-        Json.obj(status -> subscribed, eclRegReference -> eclRegistrationReference)
-      case subscriptionStatus                     => JsString(subscriptionStatus.toString)
-    }
+    override def reads(json: JsValue): JsResult[SubscriptionStatus] =
+      json match {
+        case JsString(value) =>
+          value match {
+            case "NotSubscribed" => JsSuccess(NotSubscribed)
+            case s               => JsError(s"$s $notValidStatus")
+          }
+        case json =>
+          (json \ status, json \ eclRegReference) match {
+            case (JsDefined(status), JsDefined(eclRegistrationReference)) =>
+              (status.as[String], eclRegistrationReference.as[String]) match {
+                case ("Subscribed", eclRegistrationReference)   => JsSuccess(Subscribed(eclRegistrationReference))
+                case ("DeRegistered", eclRegistrationReference) => JsSuccess(DeRegistered(eclRegistrationReference))
+                case (s, _)                                     => JsError(s"$s $notValidStatus")
+              }
+            case _ => JsError(s"$json $notValidStatus")
+          }
+      }
+
+    override def writes(o: SubscriptionStatus): JsValue =
+      o match {
+        case DeRegistered(eclRegistrationReference) =>
+          Json.obj(status -> deRegistered, eclRegReference -> eclRegistrationReference)
+        case Subscribed(eclRegistrationReference) =>
+          Json.obj(status -> subscribed, eclRegReference -> eclRegistrationReference)
+        case subscriptionStatus => JsString(subscriptionStatus.toString)
+      }
+
   }
 
   implicit val format: OFormat[EclSubscriptionStatus] = Json.format[EclSubscriptionStatus]

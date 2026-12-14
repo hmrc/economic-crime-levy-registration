@@ -37,7 +37,8 @@ class SubscriptionControllerSpec extends SpecBase {
 
   val mockIntegrationFrameworkConnector: IntegrationFrameworkConnector = mock[IntegrationFrameworkConnector]
   val mockSubscriptionService: SubscriptionService                     = mock[SubscriptionService]
-  val controller                                                       = new SubscriptionController(
+
+  val controller = new SubscriptionController(
     cc,
     mockSubscriptionService,
     fakeAuthorisedAction
@@ -90,7 +91,7 @@ class SubscriptionControllerSpec extends SpecBase {
       }
 
       result.getMessage shouldBe "Error"
-      result            shouldBe a[IllegalStateException]
+      result shouldBe a[IllegalStateException]
 
       reset(mockIntegrationFrameworkConnector)
       reset(mockSubscriptionService)

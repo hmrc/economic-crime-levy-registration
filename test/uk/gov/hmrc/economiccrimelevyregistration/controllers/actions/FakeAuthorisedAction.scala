@@ -15,6 +15,7 @@
  */
 
 package uk.gov.hmrc.economiccrimelevyregistration.controllers.actions
+
 import play.api.mvc.*
 import uk.gov.hmrc.auth.core.retrieve.{AgentInformation, Credentials, LoginTimes}
 import uk.gov.hmrc.economiccrimelevyregistration.models.nrs.NrsIdentityData
@@ -22,8 +23,10 @@ import uk.gov.hmrc.economiccrimelevyregistration.models.requests.AuthorisedReque
 import javax.inject.Inject
 import java.time.Instant
 import scala.concurrent.{ExecutionContext, Future}
+
 class FakeAuthorisedAction @Inject() (bodyParsers: PlayBodyParsers) extends AuthorisedAction {
-  private val nrsIdentityData: NrsIdentityData                                                                    = NrsIdentityData(
+
+  private val nrsIdentityData: NrsIdentityData = NrsIdentityData(
     internalId = "internalId",
     externalId = None,
     agentCode = None,
@@ -45,8 +48,11 @@ class FakeAuthorisedAction @Inject() (bodyParsers: PlayBodyParsers) extends Auth
     credentialStrength = None,
     loginTimes = LoginTimes(Instant.now, None)
   )
-  override def parser: BodyParser[AnyContent]                                                                     = bodyParsers.defaultBodyParser
+
+  override def parser: BodyParser[AnyContent] = bodyParsers.defaultBodyParser
+
   override def invokeBlock[A](request: Request[A], block: AuthorisedRequest[A] => Future[Result]): Future[Result] =
     block(AuthorisedRequest(request, "id", nrsIdentityData))
-  override protected def executionContext: ExecutionContext                                                       = scala.concurrent.ExecutionContext.Implicits.global
+
+  override protected def executionContext: ExecutionContext = scala.concurrent.ExecutionContext.Implicits.global
 }

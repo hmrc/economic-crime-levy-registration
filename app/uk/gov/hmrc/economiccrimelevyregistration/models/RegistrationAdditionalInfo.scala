@@ -31,13 +31,13 @@ case class RegistrationAdditionalInfo(
   lastUpdated: Option[Instant]
 ) {
 
-  val StartOfEclFinancialYear: String = {
+  val StartOfEclFinancialYear: String =
     liabilityYear match {
       case Some(year) =>
         s"$year-04-01"
-      case None       => s"${TaxYear.current.currentYear}-04-01"
+      case None => s"${TaxYear.current.currentYear}-04-01"
     }
-  }
+
 }
 
 object RegistrationAdditionalInfo {
@@ -54,4 +54,5 @@ object RegistrationAdditionalInfo {
       liableForPreviousYears = None,
       lastUpdated = None
     )
+
 }

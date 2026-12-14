@@ -20,12 +20,17 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.*
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
-import play.api.test.Helpers.{POST, stubControllerComponents}
+import play.api.test.Helpers.{stubControllerComponents, POST}
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.dms.{DmsNotification, SubmissionItemStatus}
 import uk.gov.hmrc.economiccrimelevyregistration.repositories.RegistrationRepository
-import uk.gov.hmrc.economiccrimelevyregistration.services.{DmsService, NrsService, RegistrationValidationService, SubscriptionService}
+import uk.gov.hmrc.economiccrimelevyregistration.services.{
+  DmsService,
+  NrsService,
+  RegistrationValidationService,
+  SubscriptionService
+}
 import uk.gov.hmrc.http.HeaderNames
 import uk.gov.hmrc.internalauth.client.BackendAuthComponents
 import uk.gov.hmrc.internalauth.client.test.{BackendAuthComponentsStub, StubBehaviour}
@@ -41,7 +46,8 @@ class DmsNotificationControllerSpec extends SpecBase {
   val mockNrsService: NrsService                                       = mock[NrsService]
   val mockDmsService: DmsService                                       = mock[DmsService]
   val mockStubBehaviour: StubBehaviour                                 = mock[StubBehaviour]
-  val stubBackendAuthComponents: BackendAuthComponents                 =
+
+  val stubBackendAuthComponents: BackendAuthComponents =
     BackendAuthComponentsStub(mockStubBehaviour)(stubControllerComponents(), implicitly)
 
   val controller = new DmsNotificationController(

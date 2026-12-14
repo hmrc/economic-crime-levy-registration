@@ -6,6 +6,7 @@ import play.api.http.Status.OK
 import uk.gov.hmrc.economiccrimelevyregistration.base.WireMockHelper.*
 
 trait AuthStubs { self: WireMockStubs =>
+
   def stubAuthorised(): StubMapping =
     stub(
       post(urlEqualTo("/auth/authorise")),
@@ -31,4 +32,5 @@ trait AuthStubs { self: WireMockStubs =>
         .withStatus(OK)
         .withBody("""{"retrievals": {}}""".stripMargin)
     )
+
 }

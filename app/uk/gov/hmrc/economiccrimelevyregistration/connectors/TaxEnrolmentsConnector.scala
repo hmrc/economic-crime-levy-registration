@@ -30,9 +30,11 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 trait TaxEnrolmentsConnector {
+
   def enrol(
     createEnrolmentRequest: CreateEnrolmentRequest
   )(implicit hc: HeaderCarrier): Future[Unit]
+
 }
 
 @Singleton
@@ -41,10 +43,8 @@ class TaxEnrolmentsConnectorImpl @Inject() (
   httpClient: HttpClientV2,
   override val configuration: Config,
   override val actorSystem: ActorSystem
-)(implicit
-  ec: ExecutionContext
-) extends BaseConnector
-    with TaxEnrolmentsConnector {
+)(implicit ec: ExecutionContext)
+    extends BaseConnector with TaxEnrolmentsConnector {
 
   private val taxEnrolmentsUrl: String =
     s"${appConfig.taxEnrolmentsBaseUrl}/tax-enrolments/service/$serviceName/enrolment"
@@ -62,4 +62,5 @@ class TaxEnrolmentsConnectorImpl @Inject() (
         .getOrElse(request)
         .executeAndContinue
     }
+
 }

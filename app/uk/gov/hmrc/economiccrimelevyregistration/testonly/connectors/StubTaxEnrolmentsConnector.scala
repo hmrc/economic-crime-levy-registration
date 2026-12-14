@@ -25,6 +25,8 @@ import javax.inject.Inject
 import scala.concurrent.Future
 
 class StubTaxEnrolmentsConnector @Inject() extends TaxEnrolmentsConnector {
+
   override def enrol(createEnrolmentRequest: CreateEnrolmentRequest)(implicit hc: HeaderCarrier): Future[Unit] =
     Future.successful(UpstreamErrorResponse("Internal server error", INTERNAL_SERVER_ERROR))
+
 }

@@ -13,6 +13,7 @@ import uk.gov.hmrc.economiccrimelevyregistration.models.dms.{DmsNotification, Su
 import uk.gov.hmrc.http.HeaderNames
 
 class DmsNotificationISpec extends ISpecBase {
+
   val dmsNotification: DmsNotification =
     LazyList.continually(Arbitrary.arbitrary[DmsNotification].sample).flatten.head
 

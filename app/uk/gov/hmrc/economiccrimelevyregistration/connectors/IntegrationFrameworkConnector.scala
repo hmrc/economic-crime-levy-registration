@@ -37,8 +37,7 @@ class IntegrationFrameworkConnector @Inject() (
   override val configuration: Config,
   override val actorSystem: ActorSystem
 )(implicit ec: ExecutionContext)
-    extends BaseConnector
-    with SubscriptionConnector {
+    extends BaseConnector with SubscriptionConnector {
 
   private def createCorrelationId(hc: HeaderCarrier): String =
     hc.headers(Seq(CustomHeaderNames.xCorrelationId)) match {
@@ -46,12 +45,13 @@ class IntegrationFrameworkConnector @Inject() (
       case _                       => UUID.randomUUID().toString
     }
 
-  private def integrationFrameworkHeaders(correlationId: String, bearerToken: String): Seq[(String, String)] = Seq(
-    (HeaderNames.authorisation, s"Bearer $bearerToken"),
-    (CustomHeaderNames.environment, appConfig.integrationFrameworkEnvironment),
-    (CustomHeaderNames.correlationId, correlationId),
-    (CustomHeaderNames.xCorrelationId, correlationId)
-  )
+  private def integrationFrameworkHeaders(correlationId: String, bearerToken: String): Seq[(String, String)] =
+    Seq(
+      (HeaderNames.authorisation, s"Bearer $bearerToken"),
+      (CustomHeaderNames.environment, appConfig.integrationFrameworkEnvironment),
+      (CustomHeaderNames.correlationId, correlationId),
+      (CustomHeaderNames.xCorrelationId, correlationId)
+    )
 
   def getSubscriptionStatus(
     idType: String,

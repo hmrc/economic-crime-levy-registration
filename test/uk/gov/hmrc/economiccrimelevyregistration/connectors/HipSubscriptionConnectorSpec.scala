@@ -24,7 +24,12 @@ import org.mockito.Mockito.when
 import play.api.libs.json.Json
 import uk.gov.hmrc.economiccrimelevyregistration.base.SpecBase
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, EclSubscription, GetSubscriptionResponse, HipGetSubscriptionResponse}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  EclSubscription,
+  GetSubscriptionResponse,
+  HipGetSubscriptionResponse
+}
 import uk.gov.hmrc.http.{HttpResponse, StringContextOps}
 import uk.gov.hmrc.http.client.{HttpClientV2, RequestBuilder}
 

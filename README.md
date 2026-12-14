@@ -59,16 +59,16 @@ sbt run
 
 ### All tests
 
-This is a sbt command alias specific to this project. It will run a scala format
-check, run a scala style check, run unit tests, run integration tests and produce a coverage report.
+This is a sbt command alias specific to this project. It will run a scala  format
+check, run a scala  style check, run unit tests, run integration tests and produce a coverage report.
 > `sbt runAllChecks`
 
 ## Scalafmt and Scalastyle
 
-To check if all the scala files in the project are formatted correctly:
+To check if all the scala  files in the project are formatted correctly:
 > `sbt scalafmtCheckAll`
 
-To format all the scala files in the project correctly:
+To format all the scala  files in the project correctly:
 > `sbt scalafmtAll`
 
 To check if there are any scalastyle errors, warnings or infos:

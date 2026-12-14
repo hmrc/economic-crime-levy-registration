@@ -28,6 +28,8 @@ final case class PartnershipEntityJourneyData(
 )
 
 object PartnershipEntityJourneyData {
+
   implicit val format: OFormat[PartnershipEntityJourneyData] =
     Json.format[PartnershipEntityJourneyData]
+
 }

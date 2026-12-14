@@ -29,7 +29,7 @@ import uk.gov.hmrc.economiccrimelevyregistration.models.RegistrationAdditionalIn
 
 class RegistrationAdditionalInfoISpec extends ISpecBase {
 
-  s"PUT ${routes.RegistrationAdditionalInfoController.upsert.url}"           should {
+  s"PUT ${routes.RegistrationAdditionalInfoController.upsert.url}" should {
     "create or update a registration additional info and return 200 OK with the registration" in {
       stubAuthorised()
 
@@ -44,13 +44,13 @@ class RegistrationAdditionalInfoISpec extends ISpecBase {
       lazy val getResult =
         callRoute(FakeRequest(routes.RegistrationAdditionalInfoController.get(registrationAdditionalInfo.internalId)))
 
-      status(putResult)        shouldBe OK
-      status(getResult)        shouldBe OK
+      status(putResult) shouldBe OK
+      status(getResult) shouldBe OK
       contentAsJson(getResult) shouldBe Json.toJson(registrationAdditionalInfo.copy(lastUpdated = Some(now)))
     }
   }
 
-  s"GET ${routes.RegistrationAdditionalInfoController.get(":id").url}"       should {
+  s"GET ${routes.RegistrationAdditionalInfoController.get(":id").url}" should {
     "return 200 OK with registration additional info that is already in the database" in {
       stubAuthorised()
 
@@ -66,7 +66,7 @@ class RegistrationAdditionalInfoISpec extends ISpecBase {
       lazy val result =
         callRoute(FakeRequest(routes.RegistrationAdditionalInfoController.get(registrationAdditionalInfo.internalId)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(registrationAdditionalInfo.copy(lastUpdated = Some(now)))
     }
 
@@ -76,7 +76,7 @@ class RegistrationAdditionalInfoISpec extends ISpecBase {
       val result =
         callRoute(FakeRequest(routes.RegistrationAdditionalInfoController.get("invalidId")))
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError("Unable to find record with id: invalidId")
       )
@@ -108,8 +108,8 @@ class RegistrationAdditionalInfoISpec extends ISpecBase {
         callRoute(FakeRequest(routes.RegistrationAdditionalInfoController.get(registrationAdditionalInfo.internalId)))
 
       status(getResultBeforeDelete) shouldBe OK
-      status(deleteResult)          shouldBe NO_CONTENT
-      status(getResultAfterDelete)  shouldBe NOT_FOUND
+      status(deleteResult) shouldBe NO_CONTENT
+      status(getResultAfterDelete) shouldBe NOT_FOUND
     }
   }
 

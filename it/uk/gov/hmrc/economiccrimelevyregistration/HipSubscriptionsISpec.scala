@@ -13,7 +13,11 @@ import uk.gov.hmrc.economiccrimelevyregistration.controllers.routes
 import uk.gov.hmrc.economiccrimelevyregistration.generators.CachedArbitraries.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.EclSubscriptionStatus.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.SubscriptionSubmissionError
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, GetSubscriptionResponse, HipGetSubscriptionResponse}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  GetSubscriptionResponse,
+  HipGetSubscriptionResponse
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.{CustomHeaderNames, EclSubscriptionStatus}
 import uk.gov.hmrc.economiccrimelevyregistration.services.SubscriptionService
 import uk.gov.hmrc.http.HeaderCarrier
@@ -41,7 +45,7 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
   "Subscription service" should {
     "return error with code 400 " in {
       forAll { (args: ValidSoleTraderRegistration) =>
-        val safeId       = args.expectedEclSubscription.businessPartnerId
+        val safeId = args.expectedEclSubscription.businessPartnerId
         val expectedJson =
           """
             |{
@@ -76,14 +80,14 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
 
         result.isLeft shouldBe true
         val Some(SubscriptionSubmissionError.BadGateway(message, code)) = result.left.toOption: @unchecked
-        code    shouldBe 400
+        code shouldBe 400
         message shouldBe expectedJson
       }
     }
 
     "return success" in {
       forAll { (args: ValidSoleTraderRegistration) =>
-        val safeId       = args.expectedEclSubscription.businessPartnerId
+        val safeId = args.expectedEclSubscription.businessPartnerId
         val expectedJson =
           """
             |{
@@ -115,7 +119,7 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
               .value
           )
 
-        result.isRight  shouldBe true
+        result.isRight shouldBe true
         result.toOption shouldBe Some(expected)
       }
     }
@@ -135,7 +139,7 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
       lazy val result =
         callRoute(FakeRequest(routes.SubscriptionController.getSubscriptionStatus("SAFE", testBusinessPartnerId)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(eclSubscriptionStatus)
 
       verify(
@@ -148,8 +152,8 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
     "return 200 OK with a not subscribed ECL subscription status" in {
       stubAuthorised()
 
-      val eclSubscriptionStatus = EclSubscriptionStatus(
-        subscriptionStatus = NotSubscribed
+      val eclSubscriptionStatus = EclSubscriptionStatus(subscriptionStatus =
+        NotSubscribed
       )
 
       stubGetUnsubscribedEclSubscriptionStatus()
@@ -157,7 +161,7 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
       lazy val result =
         callRoute(FakeRequest(routes.SubscriptionController.getSubscriptionStatus("SAFE", testBusinessPartnerId)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(eclSubscriptionStatus)
 
       verify(
@@ -168,7 +172,7 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
     }
   }
 
-  s"GET ${routes.SubscriptionController.getSubscription(":eclReference").url}"             should {
+  s"GET ${routes.SubscriptionController.getSubscription(":eclReference").url}" should {
     "return 200 OK with a subscription for provided eclReference" in {
       stubAuthorised()
 
@@ -180,7 +184,7 @@ class HipSubscriptionsISpec extends ISpecBase with FutureAwaits with ScalaCheckP
       val result =
         callRoute(FakeRequest(routes.SubscriptionController.getSubscription(testEclRegistrationReference)))
 
-      status(result)        shouldBe OK
+      status(result) shouldBe OK
       contentAsJson(result) shouldBe Json.toJson(response.success)
 
       verify(

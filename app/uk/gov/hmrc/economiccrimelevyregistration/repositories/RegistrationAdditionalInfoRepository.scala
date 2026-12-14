@@ -88,6 +88,7 @@ class RegistrationAdditionalInfoRepository @Inject() (
       .deleteOne(byId(id))
       .toFuture()
       .map(_ => ())
+
 }
 
 object RegistrationAdditionalInfoRepository {

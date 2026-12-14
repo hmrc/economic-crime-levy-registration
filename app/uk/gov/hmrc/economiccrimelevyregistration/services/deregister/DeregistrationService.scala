@@ -66,10 +66,10 @@ class DeregistrationService @Inject() (
       auditConnector
         .sendExtendedEvent(auditEvent)(hc, ec)
         .map {
-          case AuditResult.Success            => Right(())
+          case AuditResult.Success => Right(())
           case AuditResult.Failure(reason, _) =>
             Left(AuditError.BadGateway(reason = s"Deregistration Requested Audit Failed - $reason", code = BAD_GATEWAY))
-          case AuditResult.Disabled           =>
+          case AuditResult.Disabled =>
             Left(AuditError.BadGateway(reason = "Audit is disabled for the audit connector", code = BAD_GATEWAY))
         }
         .recover { case NonFatal(e) =>
@@ -85,4 +85,5 @@ class DeregistrationService @Inject() (
         Left(RegistrationError.InternalUnexpectedError(Some(e)))
       }
     }
+
 }

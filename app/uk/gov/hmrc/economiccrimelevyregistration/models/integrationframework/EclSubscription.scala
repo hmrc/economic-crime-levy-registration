@@ -52,6 +52,7 @@ final case class LegalEntityDetails(
 )
 
 object LegalEntityDetails {
+
   object CustomerType {
     val Individual   = "01"
     val Organisation = "02"
@@ -70,6 +71,7 @@ final case class CorrespondenceAddressDetails(
 )
 
 object CorrespondenceAddressDetails {
+
   def apply(
     line1: String,
     otherLines: Seq[String],

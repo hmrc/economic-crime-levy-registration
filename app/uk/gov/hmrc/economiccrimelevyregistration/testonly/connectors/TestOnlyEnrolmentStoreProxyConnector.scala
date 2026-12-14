@@ -36,12 +36,13 @@ class TestOnlyEnrolmentStoreProxyConnector @Inject() (appConfig: AppConfig, http
   private val enrolmentStoreUrl: String =
     s"${appConfig.enrolmentStoreProxyBaseUrl}/enrolment-store-proxy/enrolment-store"
 
-  private def readOptionOfNotFoundOrNoContent[A: HttpReads]: HttpReads[Option[A]] = HttpReads[HttpResponse]
-    .flatMap(_.status match {
-      case NOT_FOUND | NO_CONTENT => HttpReads.pure(None)
-      case _                      =>
-        HttpReads[A].map(Some.apply)
-    })
+  private def readOptionOfNotFoundOrNoContent[A: HttpReads]: HttpReads[Option[A]] =
+    HttpReads[HttpResponse]
+      .flatMap(_.status match {
+        case NOT_FOUND | NO_CONTENT => HttpReads.pure(None)
+        case _ =>
+          HttpReads[A].map(Some.apply)
+      })
 
   def getAllocatedPrincipalGroupIds(
     eclReference: String
@@ -61,4 +62,5 @@ class TestOnlyEnrolmentStoreProxyConnector @Inject() (appConfig: AppConfig, http
       .delete(url"$url")
       .execute[Either[UpstreamErrorResponse, HttpResponse]]
   }
+
 }

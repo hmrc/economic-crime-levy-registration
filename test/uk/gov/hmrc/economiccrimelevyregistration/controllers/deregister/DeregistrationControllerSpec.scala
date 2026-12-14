@@ -64,7 +64,7 @@ class DeregistrationControllerSpec extends SpecBase {
         val result: Future[Result] =
           controller.getDeregistration(deregistration.internalId)(fakeRequest)
 
-        status(result)        shouldBe OK
+        status(result) shouldBe OK
         contentAsJson(result) shouldBe Json.toJson(deregistration)
     }
 
@@ -77,7 +77,7 @@ class DeregistrationControllerSpec extends SpecBase {
       val result: Future[Result] =
         controller.getDeregistration("id")(fakeRequest)
 
-      status(result)        shouldBe NOT_FOUND
+      status(result) shouldBe NOT_FOUND
       contentAsJson(result) shouldBe Json.toJson(
         ResponseError.notFoundError(s"Unable to find record with id: $eclReference")
       )

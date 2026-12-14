@@ -40,6 +40,8 @@ case class SubscriptionStatusRetrievedAuditEvent(
 }
 
 object SubscriptionStatusRetrievedAuditEvent {
+
   implicit val writes: OWrites[SubscriptionStatusRetrievedAuditEvent] =
     Json.writes[SubscriptionStatusRetrievedAuditEvent]
+
 }

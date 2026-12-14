@@ -32,20 +32,15 @@ import java.time.{Clock, Instant, ZoneId}
 import scala.concurrent.ExecutionContext.Implicits.global
 
 class DeregistrationRepositorySpec
-    extends AnyWordSpec
-    with Matchers
-    with DefaultPlayMongoRepositorySupport[Deregistration]
-    with ScalaFutures
-    with IntegrationPatience
-    with OptionValues
-    with MockitoSugar {
+    extends AnyWordSpec with Matchers with DefaultPlayMongoRepositorySupport[Deregistration] with ScalaFutures
+    with IntegrationPatience with OptionValues with MockitoSugar {
 
   private val now              = Instant.now.truncatedTo(ChronoUnit.MILLIS)
   private val stubClock: Clock = Clock.fixed(now, ZoneId.systemDefault)
 
   private val deregistration = Deregistration
-    .empty(
-      internalId = "test-id"
+    .empty(internalId =
+      "test-id"
     )
     .copy(lastUpdated = Some(Instant.ofEpochSecond(1)))
 
@@ -66,7 +61,7 @@ class DeregistrationRepositorySpec
       val setResult     = repository.upsert(deregistration).futureValue
       val updatedRecord = find(Filters.equal("internalId", deregistration.internalId)).futureValue.headOption.value
 
-      setResult     shouldEqual ()
+      setResult shouldEqual ()
       updatedRecord shouldEqual expectedResult
     }
 
@@ -78,7 +73,7 @@ class DeregistrationRepositorySpec
       val setResult     = repository.upsert(deregistration).futureValue
       val updatedRecord = find(Filters.equal("internalId", deregistration.internalId)).futureValue.headOption.value
 
-      setResult     shouldEqual ()
+      setResult shouldEqual ()
       updatedRecord shouldEqual expectedResult
     }
   }
@@ -104,7 +99,7 @@ class DeregistrationRepositorySpec
 
       val result = repository.deleteRecord(deregistration.internalId).futureValue
 
-      result                                           shouldEqual ()
+      result shouldEqual ()
       repository.get(deregistration.internalId).futureValue should not be defined
     }
 

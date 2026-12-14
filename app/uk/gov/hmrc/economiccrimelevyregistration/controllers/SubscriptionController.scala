@@ -33,23 +33,24 @@ class SubscriptionController @Inject() (
   subscriptionService: SubscriptionService,
   authorise: AuthorisedAction
 )(implicit ec: ExecutionContext)
-    extends BackendController(cc)
-    with BaseController
-    with ErrorHandler {
+    extends BackendController(cc) with BaseController with ErrorHandler {
 
-  def getSubscriptionStatus(idType: String, idValue: String): Action[AnyContent] = authorise.async { implicit request =>
-    implicit val hc: HeaderCarrier = CorrelationIdHelper.headerCarrierWithCorrelationId(request)
+  def getSubscriptionStatus(idType: String, idValue: String): Action[AnyContent] =
+    authorise.async { implicit request =>
+      implicit val hc: HeaderCarrier = CorrelationIdHelper.headerCarrierWithCorrelationId(request)
 
-    (for {
-      response <- subscriptionService.getSubscriptionStatus(idType, idValue, request.internalId).asResponseError
-    } yield response).convertToResult(OK)
-  }
+      (for {
+        response <- subscriptionService.getSubscriptionStatus(idType, idValue, request.internalId).asResponseError
+      } yield response).convertToResult(OK)
+    }
 
-  def getSubscription(eclReference: String): Action[AnyContent] = authorise.async { implicit request =>
-    subscriptionService
-      .getSubscription(eclReference)
-      .map { response =>
-        Ok(Json.toJson(response))
-      }
-  }
+  def getSubscription(eclReference: String): Action[AnyContent] =
+    authorise.async { implicit request =>
+      subscriptionService
+        .getSubscription(eclReference)
+        .map { response =>
+          Ok(Json.toJson(response))
+        }
+    }
+
 }

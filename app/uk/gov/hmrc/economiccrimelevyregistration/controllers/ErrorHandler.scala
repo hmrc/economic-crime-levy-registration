@@ -25,6 +25,7 @@ import scala.concurrent.{ExecutionContext, Future}
 trait ErrorHandler extends Logging {
 
   implicit class ErrorConvertor[E, R](value: EitherT[Future, E, R]) {
+
     def asResponseError(implicit c: ErrorConverter[E], ec: ExecutionContext): EitherT[Future, ResponseError, R] =
       value.leftMap(c.convert).leftSemiflatTap {
         case InternalServiceError(message, _, cause) =>
@@ -39,7 +40,7 @@ trait ErrorHandler extends Logging {
                |
                |$causeText""".stripMargin)
           Future.successful(())
-        case BadGateway(message, _, responseCode)    =>
+        case BadGateway(message, _, responseCode) =>
           val causeText = s"""
                  |Message: $message
                  |Upstream status code: $responseCode
@@ -49,9 +50,11 @@ trait ErrorHandler extends Logging {
                |
                |$causeText""".stripMargin)
           Future.successful(())
-        case _                                       => Future.successful(())
+        case _ => Future.successful(())
       }
+
   }
+
   def valueOrError[T](value: Option[T], valueType: String): EitherT[Future, ResponseError, T] =
     EitherT {
       Future.successful(value.map(Right(_)).getOrElse(Left(ResponseError.internalServiceError(s"Missing $valueType"))))
@@ -62,7 +65,7 @@ trait ErrorHandler extends Logging {
   }
 
   implicit val dataRetrievalErrorConverter: ErrorConverter[DataRetrievalError] = {
-    case DataRetrievalError.NotFound(id)                      => ResponseError.notFoundError(s"Unable to find record with id: $id")
+    case DataRetrievalError.NotFound(id) => ResponseError.notFoundError(s"Unable to find record with id: $id")
     case DataRetrievalError.InternalUnexpectedError(_, cause) =>
       ResponseError.internalServiceError(cause = cause)
   }
@@ -75,32 +78,33 @@ trait ErrorHandler extends Logging {
   implicit val dmsSubmissionErrorConverter: ErrorConverter[DmsSubmissionError] = {
     case DmsSubmissionError.InternalUnexpectedError(cause) =>
       ResponseError.internalServiceError(cause = cause)
-    case DmsSubmissionError.BadGateway(reason, code)       => ResponseError.badGateway(reason, code)
+    case DmsSubmissionError.BadGateway(reason, code) => ResponseError.badGateway(reason, code)
   }
 
   implicit val registrationErrorConverter: ErrorConverter[RegistrationError] = {
     case RegistrationError.InternalUnexpectedError(cause) =>
       ResponseError.internalServiceError(cause = cause)
-    case RegistrationError.NotFound(id)                   => ResponseError.notFoundError(s"Unable to find record with id: $id")
+    case RegistrationError.NotFound(id) => ResponseError.notFoundError(s"Unable to find record with id: $id")
   }
 
   implicit val subscriptionSubmissionErrorConverter: ErrorConverter[SubscriptionSubmissionError] = {
     case SubscriptionSubmissionError.InternalUnexpectedError(_, cause) =>
       ResponseError.internalServiceError(cause = cause)
-    case SubscriptionSubmissionError.BadGateway(reason, code)          => ResponseError.badGateway(reason, code)
+    case SubscriptionSubmissionError.BadGateway(reason, code) => ResponseError.badGateway(reason, code)
   }
 
   implicit val dataValidationErrorConverter: ErrorConverter[DataValidationError] = {
-    case DataValidationError.DataInvalid(message)           => ResponseError.badRequestError(message)
+    case DataValidationError.DataInvalid(message) => ResponseError.badRequestError(message)
     case DataValidationError.SchemaValidationError(message) =>
       ResponseError.badRequestError(message)
-    case DataValidationError.DataMissing(message)           => ResponseError.badRequestError(message)
+    case DataValidationError.DataMissing(message) => ResponseError.badRequestError(message)
   }
 
   implicit val nrsSubmissionErrorConverter: ErrorConverter[NrsSubmissionError] = {
     case NrsSubmissionError.InternalUnexpectedError(cause) =>
       ResponseError.internalServiceError(cause = cause)
-    case NrsSubmissionError.BadGateway(reason, code)       => ResponseError.badGateway(reason, code)
-    case NrsSubmissionError.EclReferenceNotFound(message)  => ResponseError.internalServiceError(message)
+    case NrsSubmissionError.BadGateway(reason, code)      => ResponseError.badGateway(reason, code)
+    case NrsSubmissionError.EclReferenceNotFound(message) => ResponseError.internalServiceError(message)
   }
+
 }

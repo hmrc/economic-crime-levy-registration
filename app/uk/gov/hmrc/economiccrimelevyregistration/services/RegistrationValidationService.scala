@@ -18,13 +18,21 @@ package uk.gov.hmrc.economiccrimelevyregistration.services
 
 import cats.data.EitherT
 import cats.implicits.*
-import uk.gov.hmrc.economiccrimelevyregistration.models.AmlSupervisorType.{FinancialConductAuthority, GamblingCommission, Hmrc}
+import uk.gov.hmrc.economiccrimelevyregistration.models.AmlSupervisorType.{
+  FinancialConductAuthority,
+  GamblingCommission,
+  Hmrc
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.EntityType.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.RegistrationType.{Amendment, Initial}
 import uk.gov.hmrc.economiccrimelevyregistration.models.UtrType.{CtUtr, SaUtr}
 import uk.gov.hmrc.economiccrimelevyregistration.models.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.DataValidationError
-import uk.gov.hmrc.economiccrimelevyregistration.models.grs.{IncorporatedEntityJourneyData, PartnershipEntityJourneyData, SoleTraderEntityJourneyData}
+import uk.gov.hmrc.economiccrimelevyregistration.models.grs.{
+  IncorporatedEntityJourneyData,
+  PartnershipEntityJourneyData,
+  SoleTraderEntityJourneyData
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.LegalEntityDetails.CustomerType
 import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.*
 import uk.gov.hmrc.economiccrimelevyregistration.utils.StringUtils.*
@@ -50,14 +58,14 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
           case Some(additionalInfo) =>
             registration.entityType match {
               case Some(value) if EntityType.isOther(value) => validateOtherEntity(registration, additionalInfo)
-              case _                                        =>
+              case _ =>
                 (registration.registrationType, registration.entityType) match {
                   case (Some(Amendment), _)  => transformToAmendedEclRegistration(registration, additionalInfo)
                   case (Some(Initial), None) => Left(DataValidationError.DataMissing("Entity type missing"))
-                  case (_, _)                => Left(DataValidationError.DataInvalid("Wrong registrationType is passed"))
+                  case (_, _) => Left(DataValidationError.DataInvalid("Wrong registrationType is passed"))
                 }
             }
-          case None                 => Left(DataValidationError.DataMissing("Additional information missing"))
+          case None => Left(DataValidationError.DataMissing("Additional information missing"))
         }
       )
     }
@@ -80,9 +88,9 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
                   case Right(_)    => Right(eclSubscription)
                   case Left(error) => Left(error)
                 }
-              case Left(error)            => Left(error)
+              case Left(error) => Left(error)
             }
-          case None                 => Left(DataValidationError.DataMissing("Additional information missing"))
+          case None => Left(DataValidationError.DataMissing("Additional information missing"))
         }
       )
     }
@@ -175,11 +183,10 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
       registration.soleTraderEntityJourneyData
     )
 
-    def registrationDate: String =
-      DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC).format(Instant.now(clock))
+    def registrationDate: String = DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC).format(Instant.now(clock))
 
     registration.entityType match {
-      case Some(UkLimitedCompany | UnlimitedCompany | RegisteredSociety)                       =>
+      case Some(UkLimitedCompany | UnlimitedCompany | RegisteredSociety) =>
         grsJourneyData match {
           case (Some(i), None, None) =>
             Right(
@@ -196,7 +203,7 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
                 _
               )
             )
-          case _                     => Left(DataValidationError.DataMissing(missingErrorMessage("Incorporated entity data")))
+          case _ => Left(DataValidationError.DataMissing(missingErrorMessage("Incorporated entity data")))
         }
       case Some(LimitedLiabilityPartnership | LimitedPartnership | ScottishLimitedPartnership) =>
         grsJourneyData match {
@@ -218,9 +225,9 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
                 _
               )
             }
-          case _                      => Left(DataValidationError.DataMissing(missingErrorMessage("Partnership data")))
+          case _ => Left(DataValidationError.DataMissing(missingErrorMessage("Partnership data")))
         }
-      case Some(GeneralPartnership | ScottishPartnership)                                      =>
+      case Some(GeneralPartnership | ScottishPartnership) =>
         grsJourneyData match {
           case (None, Some(p), None) =>
             (
@@ -241,9 +248,9 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
                 _
               )
             }
-          case _                     => Left(DataValidationError.DataMissing(missingErrorMessage("Partnership data")))
+          case _ => Left(DataValidationError.DataMissing(missingErrorMessage("Partnership data")))
         }
-      case Some(SoleTrader)                                                                    =>
+      case Some(SoleTrader) =>
         grsJourneyData match {
           case (None, None, Some(s)) =>
             validateSoleTraderIdentifiers(s).map { soleTraderIdentifiers =>
@@ -260,9 +267,9 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
                 _
               )
             }
-          case _                     => Left(DataValidationError.DataMissing(missingErrorMessage("Sole trader data")))
+          case _ => Left(DataValidationError.DataMissing(missingErrorMessage("Sole trader data")))
         }
-      case _                                                                                   =>
+      case _ =>
         Left(DataValidationError.DataMissing(missingErrorMessage("Entity type")))
     }
 
@@ -275,13 +282,13 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
       case (Some(sautr), Some(nino)) => Right((sautr, Some(nino)))
       case (Some(sautr), _)          => Right((sautr, None))
       case (_, Some(nino))           => Right((nino, None))
-      case _                         => Left(DataValidationError.DataMissing(missingErrorMessage("Sole trader SA UTR or NINO")))
+      case _ => Left(DataValidationError.DataMissing(missingErrorMessage("Sole trader SA UTR or NINO")))
     }
 
   private def validateAmlRegulatedActivity(registration: Registration): ValidationResult[Registration] =
     registration.carriedOutAmlRegulatedActivityInCurrentFy match {
       case Some(_) => Right(registration)
-      case _       =>
+      case _ =>
         Left(DataValidationError.DataMissing(missingErrorMessage("Carried out AML regulated activity choice")))
     }
 
@@ -293,9 +300,9 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
       registration.amlSupervisor match {
         case Some(AmlSupervisor(GamblingCommission | FinancialConductAuthority, _)) =>
           Left(DataValidationError.DataInvalid("AML supervisor cannot be GC or FCA"))
-        case Some(AmlSupervisor(Hmrc, _))                                           => Right(())
-        case Some(AmlSupervisor(_, Some(_)))                                        => Right(())
-        case _                                                                      =>
+        case Some(AmlSupervisor(Hmrc, _))    => Right(())
+        case Some(AmlSupervisor(_, Some(_))) => Right(())
+        case _ =>
           Left(DataValidationError.DataMissing(missingErrorMessage("AML supervisor")))
       }
     } else {
@@ -337,9 +344,9 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
                 address.countryCode
               )
             )
-          case _                   => Left(DataValidationError.DataMissing("Contact address has no address lines"))
+          case _ => Left(DataValidationError.DataMissing("Contact address has no address lines"))
         }
-      case _             => Left(DataValidationError.DataMissing(missingErrorMessage("Contact address")))
+      case _ => Left(DataValidationError.DataMissing(missingErrorMessage("Contact address")))
     }
 
   private def validateOptExists[T](optData: Option[T], description: String): ValidationResult[T] =
@@ -377,12 +384,12 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
       _ <- validateOptExists(registration.optOtherEntityJourneyData, "Other entity data")
       _ <- validateOptExists(registration.otherEntityJourneyData.businessName, "Business name")
       _ <- registration.entityType match {
-             case None                            => Left(DataValidationError.DataMissing(missingErrorMessage("Other entity type")))
-             case Some(Charity)                   => validateCharity(registration)
-             case Some(UnincorporatedAssociation) => validateUnincorporatedAssociation(registration)
-             case Some(Trust)                     => validateTrust(registration)
-             case Some(NonUKEstablishment)        => validateNonUkEstablishment(registration)
-           }
+        case None          => Left(DataValidationError.DataMissing(missingErrorMessage("Other entity type")))
+        case Some(Charity) => validateCharity(registration)
+        case Some(UnincorporatedAssociation) => validateUnincorporatedAssociation(registration)
+        case Some(Trust)                     => validateTrust(registration)
+        case Some(NonUKEstablishment)        => validateNonUkEstablishment(registration)
+      }
     } yield registration
 
   private def validateAmlRegulatedActivityCommonFields(
@@ -396,10 +403,10 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
           _ <- validateOptExists(registration.relevantAp12Months, "Relevant AP 12 months choice")
           _ <- validateOptExists(registration.relevantApRevenue, "Relevant AP revenue")
           _ <- validateConditionalOptExists(
-                 registration.relevantApLength,
-                 registration.relevantAp12Months.contains(false),
-                 "Relevant AP length"
-               )
+            registration.relevantApLength,
+            registration.relevantAp12Months.contains(false),
+            "Relevant AP length"
+          )
           _ <- validateRevenueMeetsThreshold(registration)
         } yield registration
       } else { validateAmlRegulatedActivity(registration).map(_ => registration) }
@@ -417,10 +424,10 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
       _ <- validateOptExists(otherEntityJourneyData.companyRegistrationNumber, "Company registration number")
       _ <- validateOptExists(otherEntityJourneyData.isCtUtrPresent, "Corporation Tax Unique Taxpayer Reference choice")
       _ <- validateConditionalOptExists(
-             otherEntityJourneyData.ctUtr,
-             otherEntityJourneyData.isCtUtrPresent.contains(true),
-             "Unique Taxpayer Reference"
-           )
+        otherEntityJourneyData.ctUtr,
+        otherEntityJourneyData.isCtUtrPresent.contains(true),
+        "Unique Taxpayer Reference"
+      )
     } yield Right(())
   }
 
@@ -432,25 +439,25 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
     for {
       _ <- validateOptExists(data.isUkCrnPresent, "Has uk crn")
       _ <- validateConditionalOptExists(
-             data.companyRegistrationNumber,
-             data.isUkCrnPresent.contains(true),
-             "Company registration number"
-           )
+        data.companyRegistrationNumber,
+        data.isUkCrnPresent.contains(true),
+        "Company registration number"
+      )
       _ <- validateConditionalOptExists(
-             data.utrType,
-             data.isCtUtrPresent.contains(true),
-             "Utr type"
-           )
+        data.utrType,
+        data.isCtUtrPresent.contains(true),
+        "Utr type"
+      )
       _ <- validateConditionalOptExists(
-             data.ctUtr,
-             data.isCtUtrPresent.contains(true) & data.utrType.contains(CtUtr),
-             "Corporation Tax Unique Taxpayer Reference"
-           )
+        data.ctUtr,
+        data.isCtUtrPresent.contains(true) & data.utrType.contains(CtUtr),
+        "Corporation Tax Unique Taxpayer Reference"
+      )
       _ <- validateConditionalOptExists(
-             data.saUtr,
-             data.isCtUtrPresent.contains(true) & data.utrType.contains(SaUtr),
-             "Self Assessment Unique Taxpayer Reference"
-           )
+        data.saUtr,
+        data.isCtUtrPresent.contains(true) & data.utrType.contains(SaUtr),
+        "Self Assessment Unique Taxpayer Reference"
+      )
     } yield Right(())
   }
 
@@ -465,21 +472,22 @@ class RegistrationValidationService @Inject() (clock: Clock, schemaValidator: Sc
     for {
       _ <- validateOptExists(data.isUkCrnPresent, "Has uk crn")
       _ <- validateConditionalOptExists(
-             data.companyRegistrationNumber,
-             data.isUkCrnPresent.contains(true),
-             "Company registration number"
-           )
+        data.companyRegistrationNumber,
+        data.isUkCrnPresent.contains(true),
+        "Company registration number"
+      )
       _ <- validateOptExists(data.utrType, "Utr type")
       _ <- validateConditionalOptExists(
-             data.ctUtr,
-             data.utrType.contains(CtUtr),
-             "Corporation Tax Unique Taxpayer Reference"
-           )
+        data.ctUtr,
+        data.utrType.contains(CtUtr),
+        "Corporation Tax Unique Taxpayer Reference"
+      )
       _ <- validateConditionalOptExists(
-             data.saUtr,
-             data.utrType.contains(SaUtr),
-             "Self Assessment Unique Taxpayer Reference"
-           )
+        data.saUtr,
+        data.utrType.contains(SaUtr),
+        "Self Assessment Unique Taxpayer Reference"
+      )
     } yield Right(())
   }
+
 }

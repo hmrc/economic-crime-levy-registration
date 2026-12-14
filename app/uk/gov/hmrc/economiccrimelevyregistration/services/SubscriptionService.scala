@@ -18,13 +18,30 @@ package uk.gov.hmrc.economiccrimelevyregistration.services
 
 import cats.data.EitherT
 import uk.gov.hmrc.economiccrimelevyregistration.config.AppConfig
-import uk.gov.hmrc.economiccrimelevyregistration.connectors.{HipSubscriptionConnector, IntegrationFrameworkConnector, SubscriptionConnector, TaxEnrolmentsConnector}
-import uk.gov.hmrc.economiccrimelevyregistration.models.audit.{AuditSubscriptionStatus, SubscriptionStatusRetrievedAuditEvent}
+import uk.gov.hmrc.economiccrimelevyregistration.connectors.{
+  HipSubscriptionConnector,
+  IntegrationFrameworkConnector,
+  SubscriptionConnector,
+  TaxEnrolmentsConnector
+}
+import uk.gov.hmrc.economiccrimelevyregistration.models.audit.{
+  AuditSubscriptionStatus,
+  SubscriptionStatusRetrievedAuditEvent
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.eacd.CreateEnrolmentRequest
 import uk.gov.hmrc.economiccrimelevyregistration.models.eacd.EclEnrolment.*
 import uk.gov.hmrc.economiccrimelevyregistration.models.errors.SubscriptionSubmissionError
-import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{CreateEclSubscriptionResponse, EclSubscription, SubscriptionStatusResponse}
-import uk.gov.hmrc.economiccrimelevyregistration.models.{EclSubscriptionStatus, KeyValue, KnownFactsWorkItem, Registration}
+import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.{
+  CreateEclSubscriptionResponse,
+  EclSubscription,
+  SubscriptionStatusResponse
+}
+import uk.gov.hmrc.economiccrimelevyregistration.models.{
+  EclSubscriptionStatus,
+  KeyValue,
+  KnownFactsWorkItem,
+  Registration
+}
 import uk.gov.hmrc.economiccrimelevyregistration.models.integrationframework.GetSubscriptionResponse
 import uk.gov.hmrc.economiccrimelevyregistration.repositories.KnownFactsQueueRepository
 import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
@@ -62,16 +79,16 @@ class SubscriptionService @Inject() (
   )(implicit hc: HeaderCarrier): EitherT[Future, SubscriptionSubmissionError, CreateEclSubscriptionResponse] =
     for {
       integrationFrameworkResult <- executeCallToSubscriptionCreateApi(eclSubscription, registration, liabilityYear)
-      eclReference                = integrationFrameworkResult.success.eclReference
-      processingDate              = integrationFrameworkResult.success.processingDate
-      _                          <- executeCallToTaxEnrolment(
-                                      createEnrolmentRequest(integrationFrameworkResult),
-                                      registration,
-                                      eclReference,
-                                      liabilityYear,
-                                      processingDate
-                                    )
-      _                           = auditService.successfulSubscriptionAndEnrolment(registration, eclReference, liabilityYear)
+      eclReference   = integrationFrameworkResult.success.eclReference
+      processingDate = integrationFrameworkResult.success.processingDate
+      _ <- executeCallToTaxEnrolment(
+        createEnrolmentRequest(integrationFrameworkResult),
+        registration,
+        eclReference,
+        liabilityYear,
+        processingDate
+      )
+      _ = auditService.successfulSubscriptionAndEnrolment(registration, eclReference, liabilityYear)
 
     } yield integrationFrameworkResult
 
@@ -86,9 +103,7 @@ class SubscriptionService @Inject() (
     idType: String,
     idValue: String,
     internalId: String
-  )(implicit
-    hc: HeaderCarrier
-  ): EitherT[Future, SubscriptionSubmissionError, SubscriptionStatusResponse] =
+  )(implicit hc: HeaderCarrier): EitherT[Future, SubscriptionSubmissionError, SubscriptionStatusResponse] =
     EitherT {
       // TODO will be subscriptionConnector when cross-regime API#1534 getSubscriptionStatus is implemented [Tranche 7]
       integrationFrameworkConnector
@@ -109,9 +124,10 @@ class SubscriptionService @Inject() (
 
         }
     }
+
   def executeCallToKnownFactsQueueRepository(
     knownFactsWorkItem: KnownFactsWorkItem
-  ): EitherT[Future, SubscriptionSubmissionError, Unit]                       =
+  ): EitherT[Future, SubscriptionSubmissionError, Unit] =
     EitherT {
       knownFactsQueueRepository
         .pushNew(knownFactsWorkItem)
