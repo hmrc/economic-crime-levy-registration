@@ -30,8 +30,7 @@ lazy val root = (project in file("."))
       ExclusionRule("io.netty", "netty-codec-base"),
       ExclusionRule("io.netty", "netty-handler"),
       ExclusionRule("io.jsonwebtoken", "jjwt-impl"),
-      ExclusionRule("org.typelevel", "jawn-parser"),
-      ExclusionRule("org.json", "json")
+      ExclusionRule("org.typelevel", "jawn-parser")
     ),
     retrieveManaged := true,
     (update / evictionWarningOptions).withRank(KeyRanks.Invisible) :=
