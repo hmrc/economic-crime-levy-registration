@@ -29,10 +29,13 @@ lazy val root = (project in file("."))
       ExclusionRule("com.rabbitmq", "amqp-client"),
       ExclusionRule("io.netty", "netty-codec-base"),
       ExclusionRule("io.netty", "netty-handler"),
-      ExclusionRule("io.jsonwebtoken", "jjwt-impl"),
-      ExclusionRule("org.typelevel", "jawn-parser")
+      ExclusionRule("io.jsonwebtoken", "jjwt-impl")
     ),
-    retrieveManaged := true,
+    dependencyOverrides ++= Seq(
+      "org.json" % "json" % "20260814",
+      "org.typelevel" %% "jawn-parser" % "1.8.0"
+    ),
+      retrieveManaged := true,
     (update / evictionWarningOptions).withRank(KeyRanks.Invisible) :=
       EvictionWarningOptions.default.withWarnScalaVersionEviction(false)
   )
